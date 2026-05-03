@@ -446,10 +446,11 @@ textarea::placeholder { color: var(--text-dim); }
 /* ─── THEME TOGGLE ─── */
 .theme-toggle {
   background: var(--surface2); border: 1px solid var(--border-bright);
-  color: var(--text-muted); font-size: 18px;
+  color: var(--text-muted); font-size: 14px;
   width: 36px; height: 36px; border-radius: 50%;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: all 0.2s; flex-shrink: 0;
+  font-family: 'Source Code Pro', monospace; font-weight: 600; letter-spacing: -1px;
 }
 .theme-toggle:hover { background: var(--surface3); color: var(--cyan); border-color: var(--cyan); }
 
@@ -834,18 +835,184 @@ textarea::placeholder { color: var(--text-dim); }
 .onboarding-dot.active { background: var(--cyan); transform: scale(1.2); }
 .onboarding-dot.done { background: var(--cyan-dim); }
 
-/* ─── DASHBOARD SCREEN ─── */
+/* ════════════════════════════════════════
+   DASHBOARD
+   ════════════════════════════════════════ */
 #dashboard-screen {
   display: block;
   min-height: calc(100vh - var(--header-h) - var(--nav-h));
-  padding: 44px 52px;
+  padding: 36px 52px 52px;
 }
 
-.dashboard-grid {
+.dashboard-outer {
+  max-width: 1400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.dash-banner {
+  position: relative;
+  min-height: 220px;
+  background: linear-gradient(135deg, #081422 0%, #0d2040 55%, #091830 100%);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 40px 28px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.dash-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(5,13,26,0.82) 0%, rgba(5,13,26,0.28) 55%, transparent 100%);
+  pointer-events: none; z-index: 1;
+}
+
+.dash-banner::after {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(0,200,240,0.07) 0%, transparent 70%);
+  border-radius: 50%; pointer-events: none; z-index: 0;
+}
+
+.dash-banner-content {
+  position: relative; z-index: 2;
+  display: flex; align-items: flex-end; gap: 22px;
+}
+
+.profile-avatar-large {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, #0a2a50, #0d4a80);
+  border: 3px solid rgba(255,255,255,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: 700; color: var(--cyan);
+  font-family: 'Source Sans 3', sans-serif;
+  flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.dash-banner-text { flex: 1; }
+.profile-name {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 28px; font-weight: 500; color: #fff;
+  margin-bottom: 2px; text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+}
+.profile-email {
+  font-size: 12px; color: rgba(255,255,255,0.55);
+  margin-bottom: 12px;
+}
+.profile-tags-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.profile-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(6px);
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; color: rgba(255,255,255,0.75);
+}
+.profile-tag.highlight {
+  border-color: rgba(0,200,240,0.45);
+  color: var(--cyan);
+  background: rgba(0,200,240,0.1);
+}
+
+.banner-change-bg-btn {
+  position: absolute; top: 14px; right: 14px; z-index: 3;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  color: rgba(255,255,255,0.8); font-family: 'Source Sans 3', sans-serif;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.3px;
+  padding: 7px 13px; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+  opacity: 0;
+}
+.dash-banner:hover .banner-change-bg-btn { opacity: 1; }
+.banner-change-bg-btn:hover {
+  background: rgba(0,0,0,0.65);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.banner-remove-bg-btn {
+  position: absolute; top: 14px; right: 130px; z-index: 3;
+  display: none;
+  align-items: center; gap: 6px;
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(255,107,107,0.35);
+  backdrop-filter: blur(8px);
+  color: rgba(255,107,107,0.8); font-family: 'Source Sans 3', sans-serif;
+  font-size: 11px; font-weight: 500;
+  padding: 7px 13px; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+  opacity: 0;
+}
+.dash-banner:hover .banner-remove-bg-btn { opacity: 1; }
+.banner-remove-bg-btn.visible { display: flex; }
+.banner-remove-bg-btn:hover { background: rgba(180,40,40,0.4); }
+
+.dashboard-body-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-below-left {
+  border-bottom: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+.edit-profile-btn {
+  width: 100%; margin-bottom: 0;
+  padding: 10px;
+  background: transparent; border: 1px solid var(--border-bright);
+  color: var(--text-muted); font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px; font-weight: 500; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px;
+}
+.edit-profile-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+.dash-prefs-section { padding-top: 22px; }
+.dash-prefs-section-label {
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--cyan-dim); font-weight: 600; font-family: 'Source Code Pro', monospace;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.dash-prefs-section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.dash-prefs-grid {
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 28px;
-  max-width: 1200px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dash-pref-row {
+  display: flex; flex-direction: column;
+  justify-content: flex-start;
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  gap: 6px;
+}
+.dash-pref-row:last-child { border-right: none; }
+.dash-pref-key {
+  font-size: 10px; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.8px; font-family: 'Source Code Pro', monospace;
+}
+.dash-pref-val { font-size: 14px; color: var(--text); font-weight: 500; }
+
+.dashboard-right-panel {
+  padding: 28px 40px;
+  display: flex; flex-direction: column; gap: 22px;
 }
 
 .dash-card {
@@ -863,48 +1030,24 @@ textarea::placeholder { color: var(--text-dim); }
 }
 .dash-card-body { padding: 22px 24px; }
 
-.profile-avatar-large {
-  width: 68px; height: 68px; border-radius: 50%;
-  background: linear-gradient(135deg, #0a2a50, #0d4a80);
-  border: 2px solid var(--border-bright);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 26px; font-weight: 700; color: var(--cyan);
-  font-family: 'Source Sans 3', sans-serif;
-  margin-bottom: 14px;
+.stats-big-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 0;
 }
-.profile-name {
-  font-family: 'Source Sans 3', sans-serif;
-  font-size: 28px; font-weight: 400; color: var(--text); margin-bottom: 4px;
-}
-.profile-email { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
-.profile-tag {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: var(--surface2); border: 1px solid var(--border);
-  padding: 5px 12px; border-radius: 20px;
-  font-size: 11px; color: var(--text-muted); margin-right: 6px; margin-bottom: 6px;
-}
-.profile-tag.highlight { border-color: var(--cyan-dim); color: var(--cyan); }
-
-.edit-profile-btn {
-  width: 100%; margin-top: 18px; padding: 10px;
-  background: transparent; border: 1px solid var(--border-bright);
-  color: var(--text-muted); font-family: 'Source Sans 3', sans-serif;
-  font-size: 12px; font-weight: 500; border-radius: 6px;
-  cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px;
-}
-.edit-profile-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-
-.stats-big-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .stat-big-card {
   background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 8px; padding: 18px;
+  border-radius: 8px; padding: 20px;
   display: flex; flex-direction: column; gap: 4px;
+  transition: border-color 0.2s;
 }
+.stat-big-card:hover { border-color: var(--border-bright); }
 .stat-big-val {
   font-family: 'Source Sans 3', sans-serif;
-  font-size: 42px; font-weight: 600; color: var(--cyan); line-height: 1;
+  font-size: 44px; font-weight: 600; color: var(--cyan); line-height: 1;
 }
-.stat-big-label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.5px; font-family: 'Source Code Pro', monospace; }
+.stat-big-label {
+  font-size: 11px; color: var(--text-muted); letter-spacing: 0.5px;
+  font-family: 'Source Code Pro', monospace;
+}
 .stat-big-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
 
 .export-btn {
@@ -1057,21 +1200,138 @@ textarea::placeholder { color: var(--text-dim); }
 .sessions-empty-sub { font-size: 13px; color: var(--text-dim); line-height: 1.7; max-width: 380px; margin: 0 auto; }
 
 @media (max-width: 960px) {
+  .stats-big-grid { grid-template-columns: 1fr 1fr; }
+  #dashboard-screen { padding: 20px 16px; }
+  .dash-below-left { padding: 22px 20px; }
+  .dashboard-right-panel { padding: 22px 20px; }
+}
+@media (max-width: 960px) {
   .setup-grid { grid-template-columns: 1fr; }
-  .setup-hero { flex-direction: column; align-items: flex-start; }
-  .info-box { max-width: 100%; }
-  .setup-left { border-right: none; border-bottom: 1px solid var(--border); }
   .results-layout { grid-template-columns: 1fr; }
   .results-left { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-  .dashboard-grid { grid-template-columns: 1fr; }
   .session-rubric-mini { grid-template-columns: repeat(2,1fr); }
 }
+
+/* ─── SHAKE ANIMATION ─── */
+@keyframes site-shake {
+  0%,100% { transform: translateX(0); }
+  10%,50%,90% { transform: translateX(-6px) rotate(-0.4deg); }
+  30%,70% { transform: translateX(6px) rotate(0.4deg); }
+}
+.site-shaking { animation: site-shake 0.5s cubic-bezier(0.36,0.07,0.19,0.97); }
+
+/* ─── APP MODE SELECTOR ─── */
+.mode-selector-wrap {
+  padding: 0 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.mode-selector-title {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 38px; font-weight: 300; line-height: 1.05;
+  margin-bottom: 10px;
+}
+.mode-selector-title em { color: var(--cyan); font-style: italic; font-weight: 400; }
+.mode-selector-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 22px; line-height: 1.6; }
+.mode-pills { display: flex; gap: 12px; margin-bottom: 20px; }
+.mode-pill {
+  flex: 1; padding: 18px 20px; border-radius: 10px;
+  border: 2px solid var(--border); background: var(--surface);
+  cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; gap: 14px;
+  font-family: 'Source Sans 3', sans-serif; text-align: left;
+}
+.mode-pill:hover { border-color: var(--cyan-dim); background: var(--surface2); }
+.mode-pill.active { border-color: var(--cyan); background: var(--surface2); box-shadow: inset 0 -3px 0 var(--cyan); }
+.mode-pill-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--surface3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mode-pill.active .mode-pill-icon { background: rgba(0,200,240,0.12); }
+.mode-pill-label { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.mode-pill.active .mode-pill-label { color: var(--cyan); }
+.mode-pill-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+.diff-toggle { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; width: fit-content; }
+.diff-btn {
+  padding: 8px 20px; background: transparent; border: none;
+  color: var(--text-muted); font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  border-right: 1px solid var(--border);
+}
+.diff-btn:last-child { border-right: none; }
+.diff-btn:hover { background: var(--surface2); color: var(--text); }
+.diff-btn.active { background: var(--surface2); color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); }
+.diff-btn[data-level="international"].active { color: var(--danger); box-shadow: inset 0 -2px 0 var(--danger); }
+.diff-btn[data-level="regional"].active { color: var(--success); box-shadow: inset 0 -2px 0 var(--success); }
+
+/* ─── SF JUDGE PREVIEW ─── */
+.sf-judge-preview {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 20px; margin-top: 14px;
+}
+.sf-preview-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan-dim); margin-bottom: 12px; font-family: 'Source Code Pro', monospace; font-weight: 600; }
+.sf-preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sf-preview-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px;
+}
+.sf-preview-num { font-size: 9px; letter-spacing: 1px; color: var(--cyan-dim); font-family: 'Source Code Pro', monospace; margin-bottom: 4px; }
+.sf-preview-role { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.sf-preview-field { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+
+/* ─── JUDGES BAR (session screen) ─── */
+#judges-bar {
+  display: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px 20px;
+  gap: 10px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+#judges-bar.visible { display: flex; }
+.judge-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface2);
+  flex-shrink: 0; min-width: 160px; position: relative;
+  transition: all 0.2s;
+}
+.judge-card.active { border-color: var(--cyan); }
+.judge-card.active::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 2px; background: var(--cyan); border-radius: 0 0 6px 6px;
+}
+.judge-card-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface3); border: 1px solid var(--border-bright);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.judge-card.active .judge-card-avatar { border-color: var(--cyan); }
+.judge-card-info { flex: 1; min-width: 0; }
+.judge-card-name { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.judge-card-field { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.judge-card-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text-dim); flex-shrink: 0;
+}
+.judge-card.active .judge-card-dot {
+  background: var(--cyan); box-shadow: 0 0 5px var(--cyan);
+  animation: pulse-anim 1.2s infinite;
+}
+.judge-proximity-tag {
+  font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 3px; font-family: 'Source Code Pro', monospace;
+  font-weight: 600; display: inline-block; margin-top: 3px;
+}
+.judge-proximity-tag.same   { background: rgba(0,229,160,0.12); color: var(--success); }
+.judge-proximity-tag.close  { background: rgba(58,126,245,0.12); color: var(--blue); }
+.judge-proximity-tag.diff   { background: rgba(255,209,102,0.12); color: var(--warning); }
+.judge-proximity-tag.unrelated { background: rgba(255,107,107,0.12); color: var(--danger); }
 </style>
 </head>
 
 <body>
 
-<!-- ══════════ SPLASH ══════════ -->
+<!-- SPLASH -->
 <div id="splash-screen" onclick="dismissSplash()">
   <div class="splash-logo-wrap">
     <div class="splash-ring splash-ring-2"></div>
@@ -1084,11 +1344,11 @@ textarea::placeholder { color: var(--text-dim); }
   <div class="splash-enter-hint">tap anywhere to continue</div>
 </div>
 
-<!-- ══════════ LOGIN ══════════ -->
+<!-- LOGIN -->
 <div id="login-screen" class="screen">
   <div class="login-card">
     <div class="login-theme-row">
-      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">◑</button>
     </div>
     <div class="login-logo">⬡ SciJudge</div>
     <div class="login-tagline">AI-powered mock science fair judging</div>
@@ -1136,15 +1396,13 @@ textarea::placeholder { color: var(--text-dim); }
   </div>
 </div>
 
-<!-- ══════════ ONBOARDING MODAL ══════════ -->
+<!-- ONBOARDING MODAL -->
 <div id="onboarding-overlay">
   <div class="onboarding-card">
     <div class="onboarding-progress">
       <div class="onboarding-progress-fill" id="ob-progress" style="width:33%"></div>
     </div>
-    <div class="onboarding-body" id="ob-body">
-      <!-- dynamically filled -->
-    </div>
+    <div class="onboarding-body" id="ob-body"></div>
     <div class="onboarding-footer">
       <button class="onboarding-back-btn" id="ob-back" onclick="obBack()">← Back</button>
       <div class="onboarding-step-dots" id="ob-dots">
@@ -1157,16 +1415,15 @@ textarea::placeholder { color: var(--text-dim); }
   </div>
 </div>
 
-<!-- ══════════ LOADING ══════════ -->
+<!-- LOADING -->
 <div id="loading-overlay">
   <div class="loading-spinner"></div>
   <div class="loading-text" id="loading-text">Initializing...</div>
 </div>
 
-<!-- ══════════ APP SHELL (shown after login) ══════════ -->
+<!-- APP SHELL -->
 <div id="app-shell" style="display:none">
 
-  <!-- Shared Header -->
   <div class="header">
     <div class="header-logo">⬡ SciJudge</div>
     <div class="header-right">
@@ -1177,11 +1434,10 @@ textarea::placeholder { color: var(--text-dim); }
         <button class="user-menu-item" onclick="openEditProfile()">Edit Profile</button>
         <button class="user-menu-item danger" onclick="doSignOut()">Sign Out</button>
       </div>
-      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">◑</button>
     </div>
   </div>
 
-  <!-- Nav Tabs -->
   <nav class="app-nav">
     <button class="app-nav-tab active" id="nav-judge" onclick="switchAppTab('judge')">
       <svg width="14" height="14" fill="none" viewBox="0 0 16 16"><path d="M8 1L2 4v4c0 3.5 2.5 6.7 6 7.5 3.5-.8 6-4 6-7.5V4L8 1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
@@ -1198,20 +1454,52 @@ textarea::placeholder { color: var(--text-dim); }
     </button>
   </nav>
 
-  <!-- ── JUDGE TAB ── -->
+  <!-- JUDGE TAB -->
   <div id="tab-judge">
 
-    <!-- Setup Screen -->
     <div id="setup-screen" style="display:none">
       <div class="setup-grid">
-
-        <!-- Hero -->
-        <div class="setup-hero">
-          <h1 class="setup-title">Mock Science Fair Judge Session</h1>
-          <p class="setup-subtitle">Powered by Ollama · Based on ISEF rubric · Conversational AI judge</p>
+        <!-- Mode Selector -->
+        <div class="mode-selector-wrap" id="qmode-selector">
+          <div class="mode-selector-title">Mock Science Fair Judge</div>
+          <p class="mode-selector-subtitle">Powered by Ollama · Based on ISEF rubric · Conversational AI judge</p>
+          <div class="mode-pills">
+            <button class="mode-pill active" id="pill-presentations" onclick="switchAppMode('presentations')">
+              <div class="mode-pill-icon">
+                <svg width="20" height="20" fill="none" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 17h6M10 14v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div class="mode-pill-label">Presentations</div>
+                <div class="mode-pill-desc">Single judge · Classic Q&amp;A</div>
+              </div>
+            </button>
+            <button class="mode-pill" id="pill-sciencefair" onclick="switchAppMode('sciencefair')">
+              <div class="mode-pill-icon">
+                <svg width="20" height="20" fill="none" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div class="mode-pill-label">Science Fair</div>
+                <div class="mode-pill-desc">4 rotating judges · Panel evaluation</div>
+              </div>
+            </button>
+          </div>
+          <div class="diff-toggle">
+            <button class="diff-btn active" data-level="regional" onclick="setLevel('regional')">Regional</button>
+            <button class="diff-btn" data-level="state" onclick="setLevel('state')">State</button>
+            <button class="diff-btn" data-level="international" onclick="setLevel('international')">International</button>
+          </div>
+          <!-- SF preview (hidden until SF mode active) -->
+          <div class="sf-judge-preview" id="sf-judge-preview" style="display:none">
+            <div class="sf-preview-label">Judge Panel Preview</div>
+            <div class="sf-preview-grid">
+              <div class="sf-preview-card"><div class="sf-preview-num">Judge 1</div><div class="sf-preview-role">Same Field</div><div class="sf-preview-field">Expert in your discipline</div></div>
+              <div class="sf-preview-card"><div class="sf-preview-num">Judge 2</div><div class="sf-preview-role">Adjacent</div><div class="sf-preview-field">Related STEM field</div></div>
+              <div class="sf-preview-card"><div class="sf-preview-num">Judge 3</div><div class="sf-preview-role">Different STEM</div><div class="sf-preview-field">Unrelated STEM background</div></div>
+              <div class="sf-preview-card"><div class="sf-preview-num">Judge 4</div><div class="sf-preview-role">Outsider</div><div class="sf-preview-field">Non-STEM perspective</div></div>
+            </div>
+          </div>
         </div>
 
-        <!-- All sections in one column -->
         <div class="section-label">Ollama Connection</div>
         <div class="config-row">
           <div class="config-group" style="flex:2">
@@ -1246,23 +1534,6 @@ textarea::placeholder { color: var(--text-dim); }
               <option value="Science">Science Project</option>
               <option value="Engineering">Engineering Project</option>
             </select>
-          </div>
-        </div>
-        <div class="config-group" style="margin-bottom:16px">
-          <label>Competition Level</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px" id="level-selector">
-            <button class="level-btn" id="level-regional" onclick="setLevel('regional')">
-              <div class="level-btn-name">Regional</div>
-              <div class="level-btn-desc">Encouraging, light probing</div>
-            </button>
-            <button class="level-btn active" id="level-state" onclick="setLevel('state')">
-              <div class="level-btn-name">State</div>
-              <div class="level-btn-desc">Balanced, moderate scrutiny</div>
-            </button>
-            <button class="level-btn" id="level-international" onclick="setLevel('international')">
-              <div class="level-btn-name">International</div>
-              <div class="level-btn-desc">ISEF-level, intense probing</div>
-            </button>
           </div>
         </div>
         <div class="config-group" style="margin-bottom:16px">
@@ -1347,7 +1618,6 @@ textarea::placeholder { color: var(--text-dim); }
           </div>
         </div>
 
-        <!-- Big CTA button at the very bottom -->
         <div style="margin-top:40px; border-top:1px solid var(--border); padding-top:36px;">
           <button class="start-btn" id="start-btn" onclick="startSession()" style="font-size:17px;padding:20px;letter-spacing:1.5px;">
             ▶ &nbsp; Start Mock Judging Session
@@ -1356,12 +1626,13 @@ textarea::placeholder { color: var(--text-dim); }
             Microphone access required · Chrome or Edge recommended
           </p>
         </div>
-
       </div>
     </div>
 
     <!-- Session Screen -->
     <div id="session-screen" style="display:none; flex-direction:column; height:calc(100vh - var(--header-h) - var(--nav-h))">
+      <!-- Judges Bar (Science Fair mode) -->
+      <div id="judges-bar"></div>
       <div class="session-inner">
         <div class="left-panel">
           <div class="board-preview-wrap">
@@ -1392,12 +1663,12 @@ textarea::placeholder { color: var(--text-dim); }
         <div class="right-panel">
           <div class="convo-area" id="convo-area"></div>
           <div class="input-row">
-            <div class="input-hint" id="input-hint">🎤 Speak when the status shows "Listening"</div>
+            <div class="input-hint" id="input-hint">Speak when the status shows "Listening"</div>
           </div>
         </div>
         <div class="camera-panel" id="camera-panel">
           <div class="camera-header">
-            <span class="camera-header-label">📷 Body Language</span>
+            <span class="camera-header-label">Body Language</span>
             <button class="camera-toggle-btn" id="camera-toggle-btn" onclick="toggleCamera()">Start Camera</button>
           </div>
           <div class="camera-feed-wrap" id="camera-feed-wrap" style="display:none">
@@ -1440,7 +1711,7 @@ textarea::placeholder { color: var(--text-dim); }
             <div class="grade-badge" id="grade-badge" style="color:var(--cyan)">—</div>
           </div>
           <button class="restart-btn" style="width:100%;text-align:center" onclick="restartSession()">↩ New Session</button>
-          <button class="restart-btn" style="width:100%;text-align:center;margin-top:8px" onclick="switchAppTab('sessions')">🕐 View All Sessions</button>
+          <button class="restart-btn" style="width:100%;text-align:center;margin-top:8px" onclick="switchAppTab('sessions')">View All Sessions</button>
         </div>
         <div class="results-right">
           <div class="rubric-grid" id="rubric-grid"></div>
@@ -1458,88 +1729,102 @@ textarea::placeholder { color: var(--text-dim); }
 
   </div><!-- /tab-judge -->
 
-  <!-- ── DASHBOARD TAB ── -->
+  <!-- DASHBOARD TAB -->
   <div id="tab-dashboard" style="display:none">
     <div id="dashboard-screen">
-      <div class="dashboard-grid">
-        <!-- Profile Card -->
-        <div>
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <span class="dash-card-title">Profile</span>
-              <button class="edit-profile-btn" style="width:auto;margin:0;padding:5px 14px;font-size:11px" onclick="openEditProfile()">Edit</button>
-            </div>
-            <div class="dash-card-body">
-              <div class="profile-avatar-large" id="dash-avatar">?</div>
+      <div class="dashboard-outer">
+
+        <div class="dash-banner" id="dash-banner">
+          <input type="file" id="banner-bg-upload" accept="image/*" style="display:none" onchange="handleBannerUpload(event)">
+          <button class="banner-change-bg-btn" onclick="document.getElementById('banner-bg-upload').click()">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 3l1-2h4l1 2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            Change Cover
+          </button>
+          <button class="banner-remove-bg-btn" id="banner-remove-btn" onclick="removeBannerBg()">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Remove
+          </button>
+          <div class="dash-banner-content">
+            <div class="profile-avatar-large" id="dash-avatar">?</div>
+            <div class="dash-banner-text">
               <div class="profile-name" id="dash-name">—</div>
               <div class="profile-email" id="dash-email">—</div>
-              <div id="dash-tags"></div>
-            </div>
-          </div>
-
-          <div class="dash-card" style="margin-top:18px">
-            <div class="dash-card-header"><span class="dash-card-title">Preferences</span></div>
-            <div class="dash-card-body" id="dash-prefs" style="display:flex;flex-direction:column;gap:14px">
-              <div>
-                <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Preferred Name</div>
-                <div style="font-size:15px;color:var(--text)" id="pref-name">—</div>
-              </div>
-              <div>
-                <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Preparing For</div>
-                <div style="font-size:15px;color:var(--text)" id="pref-fair">—</div>
-              </div>
-              <div>
-                <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Joined Via</div>
-                <div style="font-size:15px;color:var(--text)" id="pref-source">—</div>
-              </div>
-              <div>
-                <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">Member Since</div>
-                <div style="font-size:15px;color:var(--text)" id="pref-joined">—</div>
-              </div>
+              <div class="profile-tags-row" id="dash-tags"></div>
             </div>
           </div>
         </div>
 
-        <!-- Stats + Recent Sessions -->
-        <div style="display:flex;flex-direction:column;gap:18px">
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <span class="dash-card-title">Performance Overview</span>
-              <button class="export-btn" onclick="exportCSV()">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4 7l4 4 4-4M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Export CSV
-              </button>
-            </div>
-            <div class="dash-card-body">
-              <div class="stats-big-grid" id="dash-stats-grid">
-                <div class="stat-big-card"><div class="stat-big-val" id="stat-sessions">0</div><div class="stat-big-label">Total Sessions</div></div>
-                <div class="stat-big-card"><div class="stat-big-val" id="stat-avg">—</div><div class="stat-big-label">Avg Score</div><div class="stat-big-sub">/100</div></div>
-                <div class="stat-big-card"><div class="stat-big-val" id="stat-best">—</div><div class="stat-big-label">Best Score</div><div class="stat-big-sub">/100</div></div>
-                <div class="stat-big-card"><div class="stat-big-val" id="stat-trend">—</div><div class="stat-big-label">Trend</div><div class="stat-big-sub" id="stat-trend-sub">vs last session</div></div>
-              </div>
-            </div>
-          </div>
+        <div class="dashboard-body-grid">
 
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <span class="dash-card-title">Recent Sessions</span>
-              <button class="edit-profile-btn" style="width:auto;margin:0;padding:5px 14px;font-size:11px" onclick="switchAppTab('sessions')">View All</button>
-            </div>
-            <div class="dash-card-body">
-              <div class="recent-list" id="dash-recent-list">
-                <div class="dash-empty">
-                  <div class="dash-empty-icon">:(</div>
-                  No sessions yet. Start your first mock judging session to see results here.
+          <div class="dash-below-left">
+            <button class="edit-profile-btn" onclick="openEditProfile()">Edit Profile</button>
+            <div class="dash-prefs-section">
+              <div class="dash-prefs-section-label">Preferences</div>
+              <div class="dash-prefs-grid">
+                <div class="dash-pref-row">
+                  <span class="dash-pref-key">Name</span>
+                  <span class="dash-pref-val" id="pref-name">—</span>
+                </div>
+                <div class="dash-pref-row">
+                  <span class="dash-pref-key">Preparing For</span>
+                  <span class="dash-pref-val" id="pref-fair">—</span>
+                </div>
+                <div class="dash-pref-row">
+                  <span class="dash-pref-key">Joined Via</span>
+                  <span class="dash-pref-val" id="pref-source">—</span>
+                </div>
+                <div class="dash-pref-row">
+                  <span class="dash-pref-key">Member Since</span>
+                  <span class="dash-pref-val" id="pref-joined">—</span>
                 </div>
               </div>
             </div>
           </div>
+
+          <div class="dashboard-right-panel">
+
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Performance Overview</span>
+                <button class="export-btn" onclick="exportCSV()">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4 7l4 4 4-4M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Export CSV
+                </button>
+              </div>
+              <div class="dash-card-body">
+                <div class="stats-big-grid">
+                  <div class="stat-big-card"><div class="stat-big-val" id="stat-sessions">0</div><div class="stat-big-label">Total Sessions</div></div>
+                  <div class="stat-big-card"><div class="stat-big-val" id="stat-avg">—</div><div class="stat-big-label">Avg Score</div><div class="stat-big-sub">/100</div></div>
+                  <div class="stat-big-card"><div class="stat-big-val" id="stat-best">—</div><div class="stat-big-label">Best Score</div><div class="stat-big-sub">/100</div></div>
+                  <div class="stat-big-card"><div class="stat-big-val" id="stat-trend">—</div><div class="stat-big-label">Trend</div><div class="stat-big-sub" id="stat-trend-sub">vs last session</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">Recent Sessions</span>
+                <button class="edit-profile-btn" style="width:auto;margin:0;padding:5px 14px;font-size:11px" onclick="switchAppTab('sessions')">View All</button>
+              </div>
+              <div class="dash-card-body">
+                <div class="recent-list" id="dash-recent-list">
+                  <div class="dash-empty">
+                    <div class="dash-empty-icon">—</div>
+                    No sessions yet. Start your first mock judging session to see results here.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
         </div>
+
       </div>
     </div>
   </div>
 
-  <!-- ── SESSIONS TAB ── -->
+  <!-- SESSIONS TAB -->
   <div id="tab-sessions" style="display:none">
     <div id="sessions-screen">
       <div class="sessions-header">
@@ -1569,6 +1854,12 @@ textarea::placeholder { color: var(--text-dim); }
 
 </div><!-- /app-shell -->
 
+<!-- BOARD LIGHTBOX -->
+<div id="board-lightbox" onclick="closeLightbox()">
+  <button id="board-lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="board-lightbox-img" src="" alt="Science fair board">
+</div>
+
 <script>
 // ═══════════════════════════════════════════
 //  STATE
@@ -1584,12 +1875,10 @@ let selectedVoice = null, voiceRate = 0.88, voicePitch = 1.0;
 let competitionLevel = 'state';
 let questionMode = 'interrupt';
 let currentUser = null;
-// Interruption engine state
 let struggledTopics = [];
 let interruptionMode = false;
 let currentProbeTopic = null;
 let probeAttempts = 0;
-// Camera
 let cameraStream = null, cameraActive = false, cameraCanvas = null;
 let bodyLangInterval = null, bodyLangObservations = [];
 
@@ -1612,8 +1901,7 @@ function switchAppTab(tab) {
 let obStep = 0;
 const obSteps = [
   {
-    progress: 33,
-    label: 'Step 1 of 3',
+    progress: 33, label: 'Step 1 of 3',
     title: 'What should we call you?',
     subtitle: 'Tell us your preferred name so the judge can address you personally during sessions.',
     render: () => `
@@ -1627,8 +1915,7 @@ const obSteps = [
       </div>`
   },
   {
-    progress: 66,
-    label: 'Step 2 of 3',
+    progress: 66, label: 'Step 2 of 3',
     title: 'Which fair are you preparing for?',
     subtitle: 'This helps us calibrate the default judging difficulty to match your competition level.',
     render: () => `
@@ -1648,22 +1935,20 @@ const obSteps = [
       </div>`
   },
   {
-    progress: 100,
-    label: 'Step 3 of 3',
+    progress: 100, label: 'Step 3 of 3',
     title: 'How did you find us?',
     subtitle: 'This helps us understand our community. Your answer is kept private and never shared.',
     render: () => `
       <div class="source-option-grid">
         ${[
-          { id: 'teacher', icon: '👩‍🏫', label: 'My teacher / coach recommended it' },
-          { id: 'friend',  icon: '👋',  label: 'A friend or classmate told me' },
-          { id: 'social',  icon: '📱',  label: 'Social media (Instagram, TikTok, etc.)' },
-          { id: 'search',  icon: '🔍',  label: 'Google / web search' },
-          { id: 'fair',    icon: '🔬',  label: 'At a science fair or event' },
-          { id: 'other',   icon: '✨',  label: 'Other / I\'d rather not say' }
+          { id: 'teacher', label: 'My teacher / coach recommended it' },
+          { id: 'friend',  label: 'A friend or classmate told me' },
+          { id: 'social',  label: 'Social media (Instagram, TikTok, etc.)' },
+          { id: 'search',  label: 'Google / web search' },
+          { id: 'fair',    label: 'At a science fair or event' },
+          { id: 'other',   label: "Other / I'd rather not say" }
         ].map(s => `
           <div class="source-option ${getUserProfile()?.source === s.id ? 'selected' : ''}" id="src-${s.id}" onclick="selectSource('${s.id}')">
-            <span class="source-option-icon">${s.icon}</span>
             <span class="source-option-text">${s.label}</span>
             <span class="source-check">✓</span>
           </div>`).join('')}
@@ -1704,22 +1989,14 @@ function renderObStep() {
     <div class="onboarding-title">${s.title}</div>
     <div class="onboarding-subtitle">${s.subtitle}</div>
     ${s.render()}`;
-  // Update dots
   for (let i = 0; i < 3; i++) {
     const dot = document.getElementById('ob-dot-' + i);
     dot.className = 'onboarding-dot' + (i === obStep ? ' active' : i < obStep ? ' done' : '');
   }
   document.getElementById('ob-back').disabled = obStep === 0;
   document.getElementById('ob-next').textContent = obStep === 2 ? 'Get Started →' : 'Next →';
-  // Restore selections
-  if (obStep === 1) {
-    const p = getUserProfile();
-    selectFair(p?.fair || obSelectedFair);
-  }
-  if (obStep === 2) {
-    const p = getUserProfile();
-    if (p?.source || obSelectedSource) selectSource(p?.source || obSelectedSource);
-  }
+  if (obStep === 1) { const p = getUserProfile(); selectFair(p?.fair || obSelectedFair); }
+  if (obStep === 2) { const p = getUserProfile(); if (p?.source || obSelectedSource) selectSource(p?.source || obSelectedSource); }
 }
 
 function obNext() {
@@ -1728,37 +2005,25 @@ function obNext() {
     const school   = document.getElementById('ob-school')?.value.trim();
     if (!prefName) { document.getElementById('ob-pref-name').focus(); return; }
     saveUserProfile({ preferredName: prefName, school, joinedAt: getUserProfile()?.joinedAt || new Date().toISOString() });
-    obStep = 1;
-    renderObStep();
+    obStep = 1; renderObStep();
   } else if (obStep === 1) {
-    saveUserProfile({ fair: obSelectedFair });
-    obStep = 2;
-    renderObStep();
+    saveUserProfile({ fair: obSelectedFair }); obStep = 2; renderObStep();
   } else {
     if (!obSelectedSource) { alert('Please select how you found us!'); return; }
-    saveUserProfile({ source: obSelectedSource });
-    finishOnboarding();
+    saveUserProfile({ source: obSelectedSource }); finishOnboarding();
   }
 }
 
-function obBack() {
-  if (obStep > 0) { obStep--; renderObStep(); }
-}
+function obBack() { if (obStep > 0) { obStep--; renderObStep(); } }
 
 function finishOnboarding() {
   document.getElementById('onboarding-overlay').classList.remove('visible');
-  // Apply preferred fair level to judging setup
   const p = getUserProfile();
   if (p?.fair) { competitionLevel = p.fair; applyLevel(p.fair); }
-  if (p?.preferredName) {
-    const sf = document.getElementById('student-name');
-    if (sf && !sf.value) sf.value = p.preferredName;
-  }
+  if (p?.preferredName) { const sf = document.getElementById('student-name'); if (sf && !sf.value) sf.value = p.preferredName; }
 }
 
-function applyLevel(level) {
-  setLevel(level);
-}
+function applyLevel(level) { setLevel(level); }
 
 function openEditProfile() {
   document.querySelectorAll('.user-menu').forEach(m => m.classList.remove('open'));
@@ -1778,6 +2043,7 @@ function setLevel(level) {
   document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
   const el = document.getElementById('level-' + level);
   if (el) el.classList.add('active');
+  syncDiffBtns();
 }
 
 function setQuestionMode(mode) {
@@ -1792,14 +2058,14 @@ function setQuestionMode(mode) {
 function getSystemPrompt() {
   const cfgs = {
     regional: {
-      ctx: 'a Regional science fair (e.g. LISEF regional round). This is a lower-stakes, encouraging environment.',
-      personality: 'Warm, encouraging, and supportive. You lead with praise and are patient.',
-      interrupt: `INTERRUPTION POLICY — Regional: Only interrupt for major misunderstandings, at most 1-2 gentle clarifications per session.`,
-      probing: `PROBING POLICY — Regional: Maximum 1 follow-up on any missed answer before moving on with encouragement.`,
-      flow: `INTERVIEW FLOW — Regional: Ask broad, open-ended, accessible questions. Compliment freely. Keep responses to 1-2 short, warm sentences.`
+      ctx: 'a Regional science fair (e.g. LISEF regional round). This is a lower-stakes, encouraging environment. However, judge them rigorously, make sure to cut them off if they are answering the wrong questions. You are not experts on the topic that the user is discussing. Ask them clarifying questions',
+      personality: 'Warm, encouraging, and supportive. Go directly into the question. Do not start with praise or say that their project is amazing or anything that reveals your thoughts of their project/content. If you do lead with praise, it is short and succinct (maximum 10 words)',
+      interrupt: `INTERRUPTION POLICY — Regional: Clarify anything you do not understand or the user does not understand. Interrupt them as follows. At the end of their presentation, ask them questions about their limitations, further research, and why they chose the topic.`,
+      probing: `PROBING POLICY — Regional: Maximum 1 follow-up on any missed answer. The follow-up is short and succinct. It does not linger on definitions, it goes directly into the question you are asking`,
+      flow: `INTERVIEW FLOW — Regional: Ask questions related to their project and terminology. DO NOT COMPLIMENT OR GIVE ANY INDICATION OF HOW THEIR PROJECT STACKS UP. Keep responses short and succinct.`
     },
     state: {
-      ctx: 'a State-level science fair (LISEF). This is a competitive but educational environment.',
+      ctx: 'a State-level science fair (NYSSEF). This is a competitive but educational environment.',
       personality: 'Warm but rigorous. You sound like a real scientist — curious, occasionally impressed, always precise.',
       interrupt: `INTERRUPTION POLICY — State: Interrupt when a student uses a term without clear understanding. Aim for 3-5 interruptions per session.`,
       probing: `PROBING POLICY — State: Up to 3 probes on a missed concept. Balance depth with keeping the session moving.`,
@@ -1869,7 +2135,7 @@ function handleImageUpload(event) {
   reader.readAsDataURL(file);
 }
 
-function populateVoices() { /* kept for fallback */ }
+function populateVoices() {}
 if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = populateVoices; populateVoices(); }
 
 async function startSession() {
@@ -1885,9 +2151,7 @@ async function startSession() {
 
   showLoading('Setting up session...');
   conversationMessages = [{ role: 'system', content: getSystemPrompt() }];
-  if (abstract) {
-    conversationMessages.push({ role: 'system', content: `PROJECT ABSTRACT:\n\n${abstract}\n\nUse this to ask informed, specific questions.` });
-  }
+  if (abstract) conversationMessages.push({ role: 'system', content: `PROJECT ABSTRACT:\n\n${abstract}\n\nUse this to ask informed, specific questions.` });
   if (boardImageB64 && visionModelName) {
     try {
       setLoadingText('Analyzing your board...');
@@ -1916,7 +2180,7 @@ async function startSession() {
     thumb.src = `data:${boardMimeType};base64,${boardImageB64}`;
     thumb.style.display = 'block';
     document.getElementById('board-placeholder').style.display = 'none';
-    thumb.onclick = () => openLightbox(thumb.src);  // ← add this line
+    thumb.onclick = () => openLightbox(thumb.src);
   }
   if (abstract) {
     document.getElementById('abstract-preview-card').style.display = 'block';
@@ -1925,12 +2189,30 @@ async function startSession() {
 
   const wf = document.getElementById('waveform');
   wf.innerHTML = '';
-  for (let i = 0; i < 24; i++) {
-    const bar = document.createElement('div'); bar.className = 'wave-bar'; wf.appendChild(bar);
-  }
+  for (let i = 0; i < 24; i++) { const bar = document.createElement('div'); bar.className = 'wave-bar'; wf.appendChild(bar); }
 
   sessionActive = true; segmentCount = 0; questionCount = 0;
   struggledTopics = []; interruptionMode = false; currentProbeTopic = null; probeAttempts = 0;
+
+  // Science Fair mode setup
+  if (appMode === 'sciencefair') {
+    showLoading('Generating judge panel…');
+    sfJudges = await generateJudges(abstract, category);
+    sfJudgeIndex = 0; sfExchangeCount = 0;
+    hideLoading();
+    renderJudgesBar(sfJudges);
+    // Set up first judge's conversation
+    const firstJudge = sfJudges[0];
+    firstJudge.messages = [{ role: 'system', content: getJudgeSystemPrompt(firstJudge, abstract, category, competitionLevel) }];
+    const h = new Date().getHours();
+    const tod = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+    const opening = `Good ${tod}${studentName !== 'Student' ? ', ' + studentName : ''}. I'm ${firstJudge.name} — ${firstJudge.field}. Please go ahead and introduce your project.`;
+    firstJudge.messages.push({ role: 'assistant', content: opening });
+    addMessage('ai', opening, firstJudge);
+    document.getElementById('input-hint').textContent = 'Speak when the status shows "Listening"';
+    await speakAsJudge(firstJudge, opening);
+    startTimer(); startListening(); return;
+  }
 
   const h = new Date().getHours();
   const tod = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
@@ -1939,8 +2221,8 @@ async function startSession() {
     : `Good ${tod}${studentName !== 'Student' ? ', ' + studentName : ''}. I've had a chance to look over your abstract. Go ahead and introduce yourself and walk me through your project. I may ask questions as you go.`;
 
   document.getElementById('input-hint').textContent = questionMode === 'end'
-    ? '🎤 Present freely — judge will ask questions at the end'
-    : '🎤 Speak when the status shows "Listening"';
+    ? 'Present freely — judge will ask questions at the end'
+    : 'Speak when the status shows "Listening"';
 
   addMessage('ai', opening);
   conversationMessages.push({ role: 'assistant', content: opening });
@@ -1964,14 +2246,10 @@ function startListening() {
     let finalPart = '';
     for (let i = event.resultIndex; i < event.results.length; i++)
       if (event.results[i].isFinal) finalPart += event.results[i][0].transcript + ' ';
-    if (finalPart) { accumulatedSpeech += finalPart; document.getElementById('input-hint').textContent = '📝 ' + accumulatedSpeech.trim(); }
+    if (finalPart) { accumulatedSpeech += finalPart; document.getElementById('input-hint').textContent = accumulatedSpeech.trim(); }
     const threshold = parseInt(document.getElementById('silence-slider').value);
     silenceTimer = setTimeout(() => {
-      if (accumulatedSpeech.trim().length > 3) {
-        sendSpeechSegment(accumulatedSpeech.trim());
-        accumulatedSpeech = '';
-        document.getElementById('input-hint').textContent = 'Processing...';
-      }
+      if (accumulatedSpeech.trim().length > 3) { sendSpeechSegment(accumulatedSpeech.trim()); accumulatedSpeech = ''; document.getElementById('input-hint').textContent = 'Processing...'; }
     }, threshold);
   };
   recognition.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') console.error(e.error); };
@@ -1992,7 +2270,7 @@ function stopListening() {
 async function sendSpeechSegment(text) {
   if (!sessionActive || isAISpeaking || isThinking) return;
   stopListening(); isThinking = true;
-  setStatus('thinking', '💭 Thinking...');
+  setStatus('thinking', 'Thinking...');
   segmentCount++; document.getElementById('segment-count').textContent = segmentCount;
   addMessage('user', text);
 
@@ -2001,6 +2279,44 @@ async function sendSpeechSegment(text) {
     await endSession(); return;
   }
 
+  // ── Science Fair mode: per-judge threads + rotation ──
+  if (appMode === 'sciencefair' && sfJudges.length > 0) {
+    const judge = sfJudges[sfJudgeIndex];
+    judge.messages.push({ role: 'user', content: text });
+    try {
+      const response = await callOllama(chatModelName, judge.messages, false);
+      if (response) {
+        judge.messages.push({ role: 'assistant', content: response });
+        addMessage('ai', response, judge);
+        if (response.includes('?')) { questionCount++; document.getElementById('question-count').textContent = questionCount; }
+        isThinking = false;
+        sfExchangeCount++;
+        if (sfExchangeCount >= SF_EXCHANGES_PER_JUDGE && sfJudgeIndex < sfJudges.length - 1) {
+          sfExchangeCount = 0;
+          await speakAsJudge(judge, response);
+          sfJudgeIndex++;
+          const nextJudge = sfJudges[sfJudgeIndex];
+          nextJudge.messages = [{ role: 'system', content: getJudgeSystemPrompt(nextJudge, document.getElementById('project-abstract')?.value || '', document.getElementById('project-category')?.value || 'Science', competitionLevel) }];
+          setActiveJudge(sfJudgeIndex);
+          const intro = await callOllama(chatModelName, [...nextJudge.messages, { role:'user', content:'[Introduce yourself in one sentence and ask your first question now.]' }], false) || `I'm ${nextJudge.name}. Please continue.`;
+          nextJudge.messages.push({ role: 'assistant', content: intro });
+          addMessage('ai', intro, nextJudge);
+          if (intro.includes('?')) { questionCount++; document.getElementById('question-count').textContent = questionCount; }
+          await speakAsJudge(nextJudge, intro);
+        } else {
+          await speakAsJudge(judge, response);
+        }
+      }
+    } catch(e) { isThinking = false; addMessage('ai', `[Error: ${e.message}]`); }
+    if (sessionActive) {
+      setStatus('listening', 'Listening...'); accumulatedSpeech = '';
+      document.getElementById('input-hint').textContent = 'Continue speaking...';
+      startListening();
+    }
+    return;
+  }
+
+  // ── Standard (Presentations) mode ──
   let userMessage = text;
   if (interruptionMode && currentProbeTopic) {
     const vagueAnswer = /i don't know|not sure|i think|maybe|i guess|um|uh|kind of|sort of/i.test(text);
@@ -2042,16 +2358,16 @@ async function sendSpeechSegment(text) {
       conversationMessages.push({ role: 'assistant', content: response });
       addMessage('ai', response);
       if (response.includes('?')) { questionCount++; document.getElementById('question-count').textContent = questionCount; }
-      if (interruptionMode) setStatus('thinking', '⚡ Probing...');
+      if (interruptionMode) setStatus('thinking', 'Probing...');
       isThinking = false;
       await speakAI(response);
     }
   } catch(e) { isThinking = false; addMessage('ai', `[Error: ${e.message}]`); }
 
   if (sessionActive) {
-    setStatus('listening', '🎤 Listening...');
+    setStatus('listening', 'Listening...');
     accumulatedSpeech = '';
-    document.getElementById('input-hint').textContent = interruptionMode ? '⚡ Judge is probing — answer the question' : '🎤 Continue speaking...';
+    document.getElementById('input-hint').textContent = interruptionMode ? 'Answer the judge\'s question' : 'Continue speaking...';
     startListening();
   }
 }
@@ -2086,14 +2402,12 @@ async function endSession() {
   showLoading('Generating your evaluation...');
   const category = document.getElementById('project-category')?.value || 'Science';
   const studentName = document.getElementById('student-name')?.value || 'Student';
-
   const blSummary = getBodyLangSummary();
   const blContext = blSummary
     ? `\n\nBODY LANGUAGE DATA:\n- Eye contact: ${blSummary.eye_contact}/100\n- Posture: ${blSummary.posture}/100\n- Confidence: ${blSummary.confidence}/100\n- Engagement: ${blSummary.engagement}/100\n- Fidgeting: ${blSummary.fidgeting}/100 (lower=better)\n- Facial tension: ${blSummary.facial_tension}/100 (lower=better)\nIncorporate into interview score and overall feedback.`
     : '';
-
   const levelLabel = competitionLevel === 'regional' ? 'Regional' : competitionLevel === 'international' ? 'ISEF International' : 'State';
-  const scoringPrompt = `The presentation is now complete. Evaluate the student on the LISEF rubric for a ${category} project at the ${levelLabel} level.${blContext ? blContext : ''}
+  const scoringPrompt = `The presentation is now complete. Evaluate the student on the LISEF rubric for a ${category} project at the ${levelLabel} level.${blContext}
 
 Return ONLY valid JSON (no markdown, no preamble):
 {
@@ -2109,37 +2423,72 @@ Return ONLY valid JSON (no markdown, no preamble):
   "overall_feedback": "<4-6 sentences: key strengths, 2 concrete areas to improve, one actionable recommendation>"
 }`;
 
+  // ── Science Fair mode: score each judge separately, then average ──
+  if (appMode === 'sciencefair' && sfJudges.length > 0) {
+    const rubricKeys = ['research_question','design_methodology','execution','creativity','poster','interview'];
+    const maxes      = { research_question:10, design_methodology:15, execution:20, creativity:20, poster:10, interview:25 };
+    const judgeResults = [];
+
+    for (let i = 0; i < sfJudges.length; i++) {
+      const judge = sfJudges[i];
+      if (judge.messages.length < 2) continue; // judge never spoke, skip
+      setLoadingText(`Scoring ${judge.name} (${i+1}/${sfJudges.length})…`);
+      const judgePrompt = scoringPrompt.replace('overall_feedback": "<4-6 sentences', `overall_feedback": "<2-3 sentences from ${judge.name}'s perspective`);
+      try {
+        const raw = await callOllama(chatModelName, [...judge.messages, { role:'user', content: judgePrompt }], false);
+        const jsonMatch = raw.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+        const data = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+        judgeResults.push({ judge, data });
+      } catch(e) { console.warn(`Scoring failed for ${judge.name}:`, e); }
+    }
+
+    if (judgeResults.length === 0) {
+      hideLoading(); displayResults(null); return;
+    }
+
+    // Average scores across all judges
+    const avgScores = {};
+    for (const key of rubricKeys) {
+      const vals = judgeResults.map(r => r.data?.scores?.[key]?.score ?? 0);
+      const avg = vals.reduce((a,b)=>a+b,0) / vals.length;
+      // Combine feedback from all judges who commented
+      const feedbacks = judgeResults.map(r => {
+        const fb = r.data?.scores?.[key]?.feedback;
+        return fb ? `${r.judge.name}: ${fb}` : null;
+      }).filter(Boolean);
+      avgScores[key] = {
+        score: Math.round(avg * 10) / 10,
+        max: maxes[key],
+        feedback: feedbacks.join(' | ') || '—'
+      };
+    }
+    const avgTotal = Math.round(Object.values(avgScores).reduce((a,b) => a + b.score, 0) * 10) / 10;
+    const overallFeedbacks = judgeResults.map(r => r.data?.overall_feedback ? `${r.judge.name}: ${r.data.overall_feedback}` : null).filter(Boolean).join('\n\n');
+
+    hideLoading();
+    const merged = { scores: avgScores, total: avgTotal, overall_feedback: overallFeedbacks, judgeBreakdown: judgeResults.map(r => ({ name: r.judge.name, field: r.judge.field, total: r.data?.total ?? '?', color: r.judge.color })) };
+    saveSession({ date: new Date().toISOString(), studentName, category, level: competitionLevel, scores: merged.scores, total: merged.total, overall_feedback: merged.overall_feedback, bodyLang: blSummary });
+    displayResults(merged);
+    return;
+  }
+
+  // ── Standard mode ──
   try {
     const raw = await callOllama(chatModelName, [...conversationMessages, { role: 'user', content: scoringPrompt }], false);
     hideLoading();
     const jsonMatch = raw.replace(/```json|```/g, '').trim().match(/\{[\s\S]*\}/);
     const data = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
-
-    // ── SAVE SESSION ──
-    saveSession({
-      date:        new Date().toISOString(),
-      studentName,
-      category,
-      level:       competitionLevel,
-      scores:      data.scores,
-      total:       data.total,
-      overall_feedback: data.overall_feedback,
-      bodyLang:    blSummary
-    });
-
+    saveSession({ date: new Date().toISOString(), studentName, category, level: competitionLevel, scores: data.scores, total: data.total, overall_feedback: data.overall_feedback, bodyLang: blSummary });
     displayResults(data);
-  } catch(e) {
-    hideLoading(); console.error('Score parse error:', e); displayResults(null);
-  }
+  } catch(e) { hideLoading(); console.error('Score parse error:', e); displayResults(null); }
 }
 
 function saveSession(session) {
   if (!currentUser) return;
   const key = 'scijudge-sessions-' + currentUser.username;
   const existing = JSON.parse(localStorage.getItem(key) || '[]');
-  existing.unshift({ id: Date.now(), ...session }); // newest first
+  existing.unshift({ id: Date.now(), ...session });
   localStorage.setItem(key, JSON.stringify(existing));
-  // Update badge
   updateSessionsBadge();
 }
 
@@ -2160,61 +2509,67 @@ function displayResults(data) {
   document.getElementById('results-screen').style.display = 'block';
   const studentName = document.getElementById('student-name')?.value || 'Student';
   document.getElementById('results-student-name').textContent = studentName + ' · ' + new Date().toLocaleDateString();
-
-  if (!data) {
-    document.getElementById('total-score').innerHTML = '?<span class="score-denom">/100</span>';
-    document.getElementById('overall-feedback').textContent = 'Scoring data could not be parsed. Check the console.';
-    return;
-  }
-
+  if (!data) { document.getElementById('total-score').innerHTML = '?<span class="score-denom">/100</span>'; document.getElementById('overall-feedback').textContent = 'Scoring data could not be parsed. Check the console.'; return; }
   const total = data.total || Object.values(data.scores || {}).reduce((a, b) => a + (b.score || 0), 0);
   document.getElementById('total-score').innerHTML = `${total}<span class="score-denom">/100</span>`;
   const grade = total >= 90 ? 'A' : total >= 80 ? 'B' : total >= 70 ? 'C' : total >= 60 ? 'D' : 'F';
   const gradeColor = total >= 80 ? 'var(--success)' : total >= 60 ? 'var(--warning)' : 'var(--danger)';
   const badge = document.getElementById('grade-badge');
   badge.textContent = grade; badge.style.color = gradeColor;
-
-  const labels = {
-    research_question: 'Research Question', design_methodology: 'Design & Methodology',
-    execution: 'Execution & Data', creativity: 'Creativity & Impact',
-    poster: 'Poster Presentation', interview: 'Interview'
-  };
+  const labels = { research_question: 'Research Question', design_methodology: 'Design & Methodology', execution: 'Execution & Data', creativity: 'Creativity & Impact', poster: 'Poster Presentation', interview: 'Interview' };
   const grid = document.getElementById('rubric-grid'); grid.innerHTML = '';
   for (const [key, val] of Object.entries(data.scores || {})) {
     const pct = Math.round((val.score / val.max) * 100);
     const div = document.createElement('div'); div.className = 'rubric-item';
-    div.innerHTML = `
-      <div class="rubric-item-header">
-        <div class="rubric-item-name">${labels[key] || key}</div>
-        <div class="rubric-item-score">${val.score}<span class="rubric-item-max">/${val.max}</span></div>
-      </div>
-      <div class="rubric-bar-track"><div class="rubric-bar-fill" style="width:0%" data-width="${pct}%"></div></div>
-      <div class="rubric-feedback">${val.feedback || '—'}</div>`;
+    div.innerHTML = `<div class="rubric-item-header"><div class="rubric-item-name">${labels[key] || key}</div><div class="rubric-item-score">${val.score}<span class="rubric-item-max">/${val.max}</span></div></div><div class="rubric-bar-track"><div class="rubric-bar-fill" style="width:0%" data-width="${pct}%"></div></div><div class="rubric-feedback">${val.feedback || '—'}</div>`;
     grid.appendChild(div);
   }
   setTimeout(() => document.querySelectorAll('.rubric-bar-fill').forEach(b => b.style.width = b.dataset.width), 120);
   document.getElementById('overall-feedback').textContent = data.overall_feedback || '—';
 
+  // Science Fair: show per-judge score breakdown
+  const blResultsCard = document.getElementById('bl-results-card');
+  if (data.judgeBreakdown && data.judgeBreakdown.length > 0) {
+    // Insert judge breakdown card before bl-results-card
+    let jCard = document.getElementById('judge-breakdown-card');
+    if (!jCard) {
+      jCard = document.createElement('div');
+      jCard.id = 'judge-breakdown-card';
+      jCard.className = 'overall-feedback-card';
+      jCard.style.borderLeftColor = 'var(--blue)';
+      blResultsCard.parentNode.insertBefore(jCard, blResultsCard);
+    }
+    jCard.style.display = 'block';
+    jCard.innerHTML = `<div class="label">Score by Judge</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:4px">
+        ${data.judgeBreakdown.map(j => {
+          const jGrade = j.total >= 90 ? 'A' : j.total >= 80 ? 'B' : j.total >= 70 ? 'C' : j.total >= 60 ? 'D' : 'F';
+          const jColor = j.total >= 80 ? 'var(--success)' : j.total >= 60 ? 'var(--warning)' : 'var(--danger)';
+          return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px">
+            <div style="font-size:10px;color:${j.color};font-weight:600;letter-spacing:0.5px;margin-bottom:4px;font-family:'Source Code Pro',monospace;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${j.name}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${j.field}</div>
+            <div style="font-size:28px;font-weight:600;color:${jColor};line-height:1">${j.total}<span style="font-size:13px;color:var(--text-dim)">/100</span></div>
+            <div style="font-size:18px;font-weight:600;color:${jColor};margin-top:2px">${jGrade}</div>
+          </div>`;
+        }).join('')}
+        <div style="background:var(--surface2);border:2px solid var(--cyan);border-radius:6px;padding:12px">
+          <div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:0.5px;margin-bottom:4px;font-family:'Source Code Pro',monospace;text-transform:uppercase">Panel Average</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">All ${data.judgeBreakdown.length} judges</div>
+          <div style="font-size:28px;font-weight:600;color:var(--cyan);line-height:1">${data.total}<span style="font-size:13px;color:var(--text-dim)">/100</span></div>
+          <div style="font-size:18px;font-weight:600;color:var(--cyan);margin-top:2px">${data.total >= 90 ? 'A' : data.total >= 80 ? 'B' : data.total >= 70 ? 'C' : data.total >= 60 ? 'D' : 'F'}</div>
+        </div>
+      </div>`;
+  }
+
   const blSum = getBodyLangSummary();
   if (blSum) {
-    const card = document.getElementById('bl-results-card');
-    const content = document.getElementById('bl-results-content');
+    const card = document.getElementById('bl-results-card'); const content = document.getElementById('bl-results-content');
     card.style.display = 'block';
-    const items = [
-      { label: 'Eye Contact', val: blSum.eye_contact, higher: true },
-      { label: 'Posture', val: blSum.posture, higher: true },
-      { label: 'Confidence', val: blSum.confidence, higher: true },
-      { label: 'Engagement', val: blSum.engagement, higher: true },
-      { label: 'Fidgeting', val: blSum.fidgeting, higher: false },
-      { label: 'Facial Tension', val: blSum.facial_tension, higher: false },
-    ];
+    const items = [ { label: 'Eye Contact', val: blSum.eye_contact, higher: true }, { label: 'Posture', val: blSum.posture, higher: true }, { label: 'Confidence', val: blSum.confidence, higher: true }, { label: 'Engagement', val: blSum.engagement, higher: true }, { label: 'Fidgeting', val: blSum.fidgeting, higher: false }, { label: 'Facial Tension', val: blSum.facial_tension, higher: false } ];
     content.innerHTML = items.map(it => {
-      const good = it.higher ? it.val >= 70 : it.val <= 30;
-      const warn = it.higher ? it.val >= 45 : it.val <= 60;
+      const good = it.higher ? it.val >= 70 : it.val <= 30; const warn = it.higher ? it.val >= 45 : it.val <= 60;
       const color = good ? 'var(--success)' : warn ? 'var(--warning)' : 'var(--danger)';
-      const label = it.higher
-        ? (it.val >= 85 ? 'Excellent' : it.val >= 70 ? 'Good' : it.val >= 45 ? 'Fair' : 'Needs work')
-        : (it.val <= 30 ? 'Low' : it.val <= 60 ? 'Moderate' : 'High');
+      const label = it.higher ? (it.val >= 85 ? 'Excellent' : it.val >= 70 ? 'Good' : it.val >= 45 ? 'Fair' : 'Needs work') : (it.val <= 30 ? 'Low' : it.val <= 60 ? 'Moderate' : 'High');
       return `<div style="font-size:12px"><span style="color:var(--text-muted)">${it.label}:</span> <span style="color:${color};font-weight:600">${label}</span></div>`;
     }).join('');
   }
@@ -2228,13 +2583,22 @@ function renderDashboard() {
   const p = getUserProfile() || {};
   const sessions = getSessions();
 
-  // Profile
   const initials = currentUser.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
   document.getElementById('dash-avatar').textContent = initials;
   document.getElementById('dash-name').textContent = currentUser.name;
   document.getElementById('dash-email').textContent = currentUser.email || '';
 
-  // Tags
+  const savedBanner = localStorage.getItem('scijudge-banner-' + currentUser.username);
+  const bannerEl = document.getElementById('dash-banner');
+  const removeBtn = document.getElementById('banner-remove-btn');
+  if (savedBanner) {
+    bannerEl.style.backgroundImage = `url(${savedBanner})`;
+    removeBtn.classList.add('visible');
+  } else {
+    bannerEl.style.backgroundImage = '';
+    removeBtn.classList.remove('visible');
+  }
+
   const tagsEl = document.getElementById('dash-tags');
   const fairLabel = p.fair === 'regional' ? 'Regional' : p.fair === 'international' ? 'International' : 'State';
   tagsEl.innerHTML = `
@@ -2242,14 +2606,12 @@ function renderDashboard() {
     ${p.school ? `<span class="profile-tag">${p.school}</span>` : ''}
     <span class="profile-tag">${sessions.length} session${sessions.length !== 1 ? 's' : ''}</span>`;
 
-  // Preferences
   document.getElementById('pref-name').textContent   = p.preferredName || currentUser.name.split(' ')[0];
   document.getElementById('pref-fair').textContent   = p.fair === 'regional' ? 'Regional Science Fair' : p.fair === 'international' ? 'International (ISEF)' : 'State Fair (LISEF)';
   const srcMap = { teacher:'Recommended by teacher/coach', friend:'Friend or classmate', social:'Social media', search:'Google / web search', fair:'At a science fair / event', other:'Other' };
   document.getElementById('pref-source').textContent = srcMap[p.source] || '—';
   document.getElementById('pref-joined').textContent = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }) : 'Today';
 
-  // Stats
   document.getElementById('stat-sessions').textContent = sessions.length;
   if (sessions.length > 0) {
     const totals = sessions.map(s => s.total || 0);
@@ -2261,35 +2623,49 @@ function renderDashboard() {
       const diff = sessions[0].total - sessions[1].total;
       document.getElementById('stat-trend').textContent = (diff >= 0 ? '+' : '') + diff;
       document.getElementById('stat-trend').style.color = diff >= 0 ? 'var(--success)' : 'var(--danger)';
-    } else {
-      document.getElementById('stat-trend').textContent = '—';
-    }
-  } else {
-    document.getElementById('stat-avg').textContent  = '—';
-    document.getElementById('stat-best').textContent = '—';
-    document.getElementById('stat-trend').textContent = '—';
-  }
+    } else { document.getElementById('stat-trend').textContent = '—'; }
+  } else { document.getElementById('stat-avg').textContent = '—'; document.getElementById('stat-best').textContent = '—'; document.getElementById('stat-trend').textContent = '—'; }
 
-  // Recent sessions list
   const listEl = document.getElementById('dash-recent-list');
   if (sessions.length === 0) {
-    listEl.innerHTML = `<div class="dash-empty"><div class="dash-empty-icon">:(</div>No sessions yet. Start your first mock judging session to see results here.</div>`;
+    listEl.innerHTML = `<div class="dash-empty"><div class="dash-empty-icon">—</div>No sessions yet. Start your first mock judging session to see results here.</div>`;
   } else {
     listEl.innerHTML = sessions.slice(0, 5).map(s => {
       const grade = (s.total||0) >= 90 ? 'A' : (s.total||0) >= 80 ? 'B' : (s.total||0) >= 70 ? 'C' : (s.total||0) >= 60 ? 'D' : 'F';
       const gradeColor = (s.total||0) >= 80 ? 'var(--success)' : (s.total||0) >= 60 ? 'var(--warning)' : 'var(--danger)';
       const date = new Date(s.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-      const levelBadge = s.level === 'regional' ? '🏫' : s.level === 'international' ? '🌍' : '🗺️';
+      const levelLabel = s.level === 'regional' ? 'Regional' : s.level === 'international' ? 'International' : 'State';
       return `<div class="recent-item" onclick="switchAppTab('sessions')">
         <div class="recent-score-badge">${s.total||'?'}</div>
-        <div class="recent-info">
-          <div class="recent-name">${escapeHtml(s.studentName || 'Session')}</div>
-          <div class="recent-meta">${date} · ${levelBadge} ${s.level || 'state'} · ${s.category || 'Science'}</div>
-        </div>
+        <div class="recent-info"><div class="recent-name">${escapeHtml(s.studentName || 'Session')}</div><div class="recent-meta">${date} · ${levelLabel} · ${s.category || 'Science'}</div></div>
         <div class="recent-grade" style="color:${gradeColor}">${grade}</div>
       </div>`;
     }).join('');
   }
+}
+
+// ═══════════════════════════════════════════
+//  BANNER BACKGROUND UPLOAD
+// ═══════════════════════════════════════════
+function handleBannerUpload(event) {
+  const file = event.target.files[0]; if (!file || !currentUser) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    localStorage.setItem('scijudge-banner-' + currentUser.username, dataUrl);
+    const bannerEl = document.getElementById('dash-banner');
+    bannerEl.style.backgroundImage = `url(${dataUrl})`;
+    document.getElementById('banner-remove-btn').classList.add('visible');
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function removeBannerBg() {
+  if (!currentUser) return;
+  localStorage.removeItem('scijudge-banner-' + currentUser.username);
+  document.getElementById('dash-banner').style.backgroundImage = '';
+  document.getElementById('banner-remove-btn').classList.remove('visible');
 }
 
 // ═══════════════════════════════════════════
@@ -2300,71 +2676,25 @@ let currentFilter = 'all';
 function renderSessions(filter) {
   currentFilter = filter;
   const sessions = getSessions().filter(s => filter === 'all' || s.level === filter);
-  const labels = {
-    research_question: 'Research Q.', design_methodology: 'Design', execution: 'Execution',
-    creativity: 'Creativity', poster: 'Poster', interview: 'Interview'
-  };
-
+  const labels = { research_question: 'Research Q.', design_methodology: 'Design', execution: 'Execution', creativity: 'Creativity', poster: 'Poster', interview: 'Interview' };
   document.getElementById('sessions-count-label').textContent = `${sessions.length} session${sessions.length !== 1 ? 's' : ''} recorded`;
-
   const content = document.getElementById('sessions-content');
   if (sessions.length === 0) {
-    content.innerHTML = `<div class="sessions-empty">
-      <div class="sessions-empty-icon">:(</div>
-      <div class="sessions-empty-title">No sessions yet${filter !== 'all' ? ' at this level' : ''}</div>
-      <div class="sessions-empty-sub">Complete a mock judging session and your results will appear here with full rubric breakdowns and judge commentary.</div>
-    </div>`;
+    content.innerHTML = `<div class="sessions-empty"><div class="sessions-empty-icon">—</div><div class="sessions-empty-title">No sessions yet${filter !== 'all' ? ' at this level' : ''}</div><div class="sessions-empty-sub">Complete a mock judging session and your results will appear here with full rubric breakdowns and judge commentary.</div></div>`;
     return;
   }
-
-  content.innerHTML = `
-    <table class="sessions-table">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Student / Project</th>
-          <th>Level</th>
-          <th>Score</th>
-          <th>Grade</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="sessions-tbody"></tbody>
-    </table>`;
-
+  content.innerHTML = `<table class="sessions-table"><thead><tr><th>Date</th><th>Student / Project</th><th>Level</th><th>Score</th><th>Grade</th><th></th></tr></thead><tbody id="sessions-tbody"></tbody></table>`;
   const tbody = document.getElementById('sessions-tbody');
   sessions.forEach((s, idx) => {
     const grade = (s.total||0) >= 90 ? 'A' : (s.total||0) >= 80 ? 'B' : (s.total||0) >= 70 ? 'C' : (s.total||0) >= 60 ? 'D' : 'F';
     const gradeColor = (s.total||0) >= 80 ? 'var(--success)' : (s.total||0) >= 60 ? 'var(--warning)' : 'var(--danger)';
     const date = new Date(s.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-
-    const tr = document.createElement('tr');
-    tr.className = 'session-row';
-    tr.innerHTML = `
-      <td class="session-cell" style="color:var(--text-muted);font-size:12px;white-space:nowrap">${date}</td>
-      <td class="session-cell"><div style="font-size:13px;font-weight:500;color:var(--text)">${escapeHtml(s.studentName||'—')}</div><div style="font-size:11px;color:var(--text-dim)">${s.category||'Science'}</div></td>
-      <td class="session-cell"><span class="session-level-badge ${s.level||'state'}">${(s.level||'state').charAt(0).toUpperCase()+(s.level||'state').slice(1)}</span></td>
-      <td class="session-cell"><div class="session-score-chip"><span class="session-score-num">${s.total||'?'}</span><span style="font-size:11px;color:var(--text-dim)">/100</span></div></td>
-      <td class="session-cell"><span class="session-grade-chip" style="color:${gradeColor}">${grade}</span></td>
-      <td class="session-cell" style="text-align:right"><button class="session-expand-btn" id="exp-btn-${idx}" onclick="toggleSessionDetail(${idx})">▼</button></td>`;
+    const tr = document.createElement('tr'); tr.className = 'session-row';
+    tr.innerHTML = `<td class="session-cell" style="color:var(--text-muted);font-size:12px;white-space:nowrap">${date}</td><td class="session-cell"><div style="font-size:13px;font-weight:500;color:var(--text)">${escapeHtml(s.studentName||'—')}</div><div style="font-size:11px;color:var(--text-dim)">${s.category||'Science'}</div></td><td class="session-cell"><span class="session-level-badge ${s.level||'state'}">${(s.level||'state').charAt(0).toUpperCase()+(s.level||'state').slice(1)}</span></td><td class="session-cell"><div class="session-score-chip"><span class="session-score-num">${s.total||'?'}</span><span style="font-size:11px;color:var(--text-dim)">/100</span></div></td><td class="session-cell"><span class="session-grade-chip" style="color:${gradeColor}">${grade}</span></td><td class="session-cell" style="text-align:right"><button class="session-expand-btn" id="exp-btn-${idx}" onclick="toggleSessionDetail(${idx})">▼</button></td>`;
     tbody.appendChild(tr);
-
-    const detailTr = document.createElement('tr');
-    detailTr.className = 'session-detail-row';
-    detailTr.id = 'detail-' + idx;
-    const rubricItems = s.scores ? Object.entries(s.scores).map(([k, v]) => `
-      <div class="session-rubric-mini-item">
-        <div class="session-rubric-mini-name">${labels[k]||k}</div>
-        <div><span class="session-rubric-mini-score">${v.score}</span><span class="session-rubric-mini-max">/${v.max}</span></div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:4px;line-height:1.4">${v.feedback||''}</div>
-      </div>`).join('') : '<div style="color:var(--text-dim);font-size:12px">No rubric data available</div>';
-
-    detailTr.innerHTML = `<td colspan="6" class="session-detail-cell">
-      <div class="session-detail-inner">
-        <div class="session-rubric-mini">${rubricItems}</div>
-        ${s.overall_feedback ? `<div class="session-overall-feedback">"${escapeHtml(s.overall_feedback)}"</div>` : ''}
-      </div>
-    </td>`;
+    const detailTr = document.createElement('tr'); detailTr.className = 'session-detail-row'; detailTr.id = 'detail-' + idx;
+    const rubricItems = s.scores ? Object.entries(s.scores).map(([k, v]) => `<div class="session-rubric-mini-item"><div class="session-rubric-mini-name">${labels[k]||k}</div><div><span class="session-rubric-mini-score">${v.score}</span><span class="session-rubric-mini-max">/${v.max}</span></div><div style="font-size:10px;color:var(--text-dim);margin-top:4px;line-height:1.4">${v.feedback||''}</div></div>`).join('') : '<div style="color:var(--text-dim);font-size:12px">No rubric data available</div>';
+    detailTr.innerHTML = `<td colspan="6" class="session-detail-cell"><div class="session-detail-inner"><div class="session-rubric-mini">${rubricItems}</div>${s.overall_feedback ? `<div class="session-overall-feedback">"${escapeHtml(s.overall_feedback)}"</div>` : ''}</div></td>`;
     tbody.appendChild(detailTr);
   });
 }
@@ -2373,72 +2703,31 @@ function toggleSessionDetail(idx) {
   const detailRow = document.getElementById('detail-' + idx);
   const btn = document.getElementById('exp-btn-' + idx);
   const isOpen = detailRow.classList.toggle('expanded');
-  btn.textContent = isOpen ? '▲' : '▼';
-  btn.style.color = isOpen ? 'var(--cyan)' : '';
+  btn.textContent = isOpen ? '▲' : '▼'; btn.style.color = isOpen ? 'var(--cyan)' : '';
 }
 
 function filterSessions(filter, btn) {
   document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
-  renderSessions(filter);
+  btn.classList.add('active'); renderSessions(filter);
 }
 
 // ═══════════════════════════════════════════
 //  CSV EXPORT
 // ═══════════════════════════════════════════
 function exportCSV() {
-  const sessions = getSessions();
-  const profile  = getUserProfile() || {};
+  const sessions = getSessions(); const profile = getUserProfile() || {};
   if (sessions.length === 0) { alert('No sessions to export yet.'); return; }
-
-  const headers = ['Date', 'Student Name', 'Category', 'Level', 'Total Score', 'Grade',
-    'Research Q.', 'Design', 'Execution', 'Creativity', 'Poster', 'Interview', 'Overall Feedback',
-    'Eye Contact', 'Posture', 'Confidence', 'Engagement'];
-
+  const headers = ['Date', 'Student Name', 'Category', 'Level', 'Total Score', 'Grade', 'Research Q.', 'Design', 'Execution', 'Creativity', 'Poster', 'Interview', 'Overall Feedback', 'Eye Contact', 'Posture', 'Confidence', 'Engagement'];
   const rows = sessions.map(s => {
     const grade = (s.total||0) >= 90 ? 'A' : (s.total||0) >= 80 ? 'B' : (s.total||0) >= 70 ? 'C' : (s.total||0) >= 60 ? 'D' : 'F';
-    const sc = s.scores || {};
-    const bl = s.bodyLang || {};
-    return [
-      new Date(s.date).toLocaleDateString(),
-      s.studentName || '',
-      s.category    || '',
-      s.level       || '',
-      s.total       || '',
-      grade,
-      sc.research_question?.score  || '',
-      sc.design_methodology?.score || '',
-      sc.execution?.score          || '',
-      sc.creativity?.score         || '',
-      sc.poster?.score             || '',
-      sc.interview?.score          || '',
-      (s.overall_feedback || '').replace(/"/g, '""'),
-      bl.eye_contact  || '',
-      bl.posture      || '',
-      bl.confidence   || '',
-      bl.engagement   || ''
-    ].map(v => `"${v}"`).join(',');
+    const sc = s.scores || {}; const bl = s.bodyLang || {};
+    return [ new Date(s.date).toLocaleDateString(), s.studentName||'', s.category||'', s.level||'', s.total||'', grade, sc.research_question?.score||'', sc.design_methodology?.score||'', sc.execution?.score||'', sc.creativity?.score||'', sc.poster?.score||'', sc.interview?.score||'', (s.overall_feedback||'').replace(/"/g,'""'), bl.eye_contact||'', bl.posture||'', bl.confidence||'', bl.engagement||'' ].map(v => `"${v}"`).join(',');
   });
-
-  // Prepend user profile row
-  const profileSection = [
-    `"User Profile"`,
-    `"Name","${currentUser?.name || ''}"`,
-    `"Preferred Name","${profile.preferredName || ''}"`,
-    `"Preparing For","${profile.fair || ''}"`,
-    `"Source","${profile.source || ''}"`,
-    `"School","${profile.school || ''}"`,
-    `"Joined","${profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : ''}"`,
-    `""`,
-    `"Session History"`,
-  ].join('\n');
-
+  const profileSection = [`"User Profile"`, `"Name","${currentUser?.name||''}"`, `"Preferred Name","${profile.preferredName||''}"`, `"Preparing For","${profile.fair||''}"`, `"Source","${profile.source||''}"`, `"School","${profile.school||''}"`, `"Joined","${profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : ''}"`, `""`, `"Session History"`].join('\n');
   const csv = profileSection + '\n' + headers.map(h => `"${h}"`).join(',') + '\n' + rows.join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url; a.download = `scijudge-sessions-${currentUser?.username || 'export'}.csv`;
-  a.click(); URL.revokeObjectURL(url);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `scijudge-sessions-${currentUser?.username||'export'}.csv`; a.click(); URL.revokeObjectURL(url);
 }
 
 // ═══════════════════════════════════════════
@@ -2448,28 +2737,20 @@ const GEMINI_SERVER = 'http://localhost:3579';
 let geminiOnline = false;
 
 async function checkGeminiServer() {
-  const dot = document.getElementById('gemini-dot');
-  const txt = document.getElementById('gemini-status-text');
-  if (!dot) return;
-  dot.className = 'status-dot'; txt.textContent = 'Checking…';
+  const dot = document.getElementById('gemini-dot'); const txt = document.getElementById('gemini-status-text');
+  if (!dot) return; dot.className = 'status-dot'; txt.textContent = 'Checking…';
   try {
     const res = await fetch(`${GEMINI_SERVER}/health`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     geminiOnline = true; dot.className = 'status-dot connected'; txt.textContent = 'Gemini Live · Ready';
-  } catch(e) {
-    geminiOnline = false; dot.className = 'status-dot error';
-    txt.textContent = 'Server offline — using browser voice as fallback';
-  }
+  } catch(e) { geminiOnline = false; dot.className = 'status-dot error'; txt.textContent = 'Server offline — using browser voice as fallback'; }
 }
 window.addEventListener('DOMContentLoaded', () => checkGeminiServer());
 
-function speakAI(text) {
-  if (geminiOnline) return speakGemini(text);
-  return speakBrowser(text);
-}
+function speakAI(text) { return geminiOnline ? speakGemini(text) : speakBrowser(text); }
 
 async function speakGemini(text) {
-  isAISpeaking = true; setStatus('speaking', '🔊 Speaking...');
+  isAISpeaking = true; setStatus('speaking', 'Speaking...');
   const voice = document.getElementById('gemini-voice-select')?.value || 'Aoede';
   try {
     const res = await fetch(`${GEMINI_SERVER}/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }) });
@@ -2481,8 +2762,7 @@ async function speakGemini(text) {
 
 function playAudioBlob(blob) {
   return new Promise(resolve => {
-    const url = URL.createObjectURL(blob);
-    const audio = new Audio(url);
+    const url = URL.createObjectURL(blob); const audio = new Audio(url);
     startWaveAnimation(true);
     audio.onended = () => { URL.revokeObjectURL(url); startWaveAnimation(false); resolve(); };
     audio.onerror = () => { URL.revokeObjectURL(url); startWaveAnimation(false); resolve(); };
@@ -2495,7 +2775,7 @@ function speakBrowser(text) {
     if (!window.speechSynthesis) { resolve(); return; }
     window.speechSynthesis.cancel();
     const sentences = text.match(/[^.!?…]+[.!?…]+["']?\s*/g) || [text];
-    isAISpeaking = true; setStatus('speaking', '🔊 Speaking...');
+    isAISpeaking = true; setStatus('speaking', 'Speaking...');
     let idx = 0;
     function next() {
       if (idx >= sentences.length || !isAISpeaking) { isAISpeaking = false; resolve(); return; }
@@ -2504,8 +2784,7 @@ function speakBrowser(text) {
       utter.rate  = voiceRate  + (Math.random() * 0.06 - 0.03);
       utter.pitch = voicePitch + (Math.random() * 0.08 - 0.04);
       const all = window.speechSynthesis.getVoices();
-      utter.voice = all.find(v => v.lang.startsWith('en') && /Google US|Samantha|Daniel|Karen|Natural|Premium|Neural/i.test(v.name))
-        || all.find(v => v.lang === 'en-US') || all.find(v => v.lang.startsWith('en')) || all[0];
+      utter.voice = all.find(v => v.lang.startsWith('en') && /Google US|Samantha|Daniel|Karen|Natural|Premium|Neural/i.test(v.name)) || all.find(v => v.lang === 'en-US') || all.find(v => v.lang.startsWith('en')) || all[0];
       const pauseMs = 100 + s.length * 0.8 + Math.random() * 60;
       utter.onend  = () => setTimeout(next, Math.min(pauseMs, 400));
       utter.onerror = () => next();
@@ -2514,22 +2793,21 @@ function speakBrowser(text) {
     next();
   });
 }
-function openLightbox(src) {
-  document.getElementById('board-lightbox-img').src = src;
-  document.getElementById('board-lightbox').classList.add('open');
-}
-function closeLightbox() {
-  document.getElementById('board-lightbox').classList.remove('open');
-}
+
+function openLightbox(src) { document.getElementById('board-lightbox-img').src = src; document.getElementById('board-lightbox').classList.add('open'); }
+function closeLightbox() { document.getElementById('board-lightbox').classList.remove('open'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
 // ═══════════════════════════════════════════
 //  UI HELPERS
 // ═══════════════════════════════════════════
-function addMessage(role, text) {
+function addMessage(role, text, judge) {
   const area = document.getElementById('convo-area');
   const div = document.createElement('div'); div.className = `message ${role}`;
-  div.innerHTML = `<div class="message-role">${role === 'ai' ? '⬡ Judge' : '👤 Presenter'}</div><div class="message-bubble">${escapeHtml(text)}</div>`;
+  const roleLabel = role === 'ai'
+    ? (judge ? `<span style="color:${judge.color}">${judge.name}</span>` : '⬡ Judge')
+    : 'Presenter';
+  div.innerHTML = `<div class="message-role">${roleLabel}</div><div class="message-bubble">${escapeHtml(text)}</div>`;
   area.appendChild(div); area.scrollTop = area.scrollHeight;
 }
 
@@ -2544,18 +2822,10 @@ function startWaveAnimation(active) {
   const bars = document.querySelectorAll('.wave-bar');
   clearInterval(waveInterval);
   if (active) {
-    bars.forEach(b => { b.style.transformOrigin = 'center'; });
     waveInterval = setInterval(() => {
-      bars.forEach(b => {
-        const scale = 0.1 + Math.random() * 1.0;
-        const opacity = 0.3 + Math.random() * 0.7;
-        b.style.transform = `scaleY(${scale.toFixed(2)})`;
-        b.style.opacity = opacity;
-      });
+      bars.forEach(b => { b.style.transform = `scaleY(${(0.1 + Math.random() * 1.0).toFixed(2)})`; b.style.opacity = 0.3 + Math.random() * 0.7; });
     }, 75);
-  } else {
-    bars.forEach(b => { b.style.transform = 'scaleY(0.1)'; b.style.opacity = '0.25'; });
-  }
+  } else { bars.forEach(b => { b.style.transform = 'scaleY(0.1)'; b.style.opacity = '0.25'; }); }
 }
 
 function showLoading(t) { document.getElementById('loading-overlay').style.display = 'flex'; document.getElementById('loading-text').textContent = t; }
@@ -2567,19 +2837,18 @@ function restartSession() {
   stopListening(); window.speechSynthesis?.cancel(); clearInterval(waveInterval);
   conversationMessages = []; boardImageB64 = null; accumulatedSpeech = '';
   struggledTopics = []; interruptionMode = false; currentProbeTopic = null; probeAttempts = 0;
-  setQuestionMode('interrupt'); bodyLangObservations = []; stopCamera();
-  segmentCount = 0; questionCount = 0;
+  setQuestionMode('interrupt'); bodyLangObservations = []; stopCamera(); segmentCount = 0; questionCount = 0;
+  // Reset SF state
+  sfJudges = []; sfJudgeIndex = 0; sfExchangeCount = 0;
+  const bar = document.getElementById('judges-bar');
+  if (bar) { bar.innerHTML = ''; bar.classList.remove('visible'); }
   document.getElementById('results-screen').style.display = 'none';
   document.getElementById('session-screen').style.display = 'none';
-  document.getElementById('upload-content').innerHTML =
-    `<div class="upload-icon"><svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M44 42H20C14.5 42 10 37.5 10 32C10 27.1 13.5 23.1 18.2 22.2C18.1 21.8 18 21.4 18 21C18 16.6 21.6 13 26 13C28.8 13 31.3 14.4 32.8 16.6C33.8 16.2 34.9 16 36 16C41.5 16 46 20.5 46 26C46 26.3 46 26.7 45.9 27C49.4 27.9 52 31.1 52 35C52 38.9 48.9 42 45 42H44Z" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="39" x2="32" y2="25" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/><polyline points="28,32 32,25 36,32" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="upload-text">Click or drag to upload your science fair board<br><span style="color:var(--text-dim);font-size:11px">JPG, PNG, WEBP or PDF · Vision model required</span></div>`;
+  document.getElementById('upload-content').innerHTML = `<div class="upload-icon"><svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M44 42H20C14.5 42 10 37.5 10 32C10 27.1 13.5 23.1 18.2 22.2C18.1 21.8 18 21.4 18 21C18 16.6 21.6 13 26 13C28.8 13 31.3 14.4 32.8 16.6C33.8 16.2 34.9 16 36 16C41.5 16 46 20.5 46 26C46 26.3 46 26.7 45.9 27C49.4 27.9 52 31.1 52 35C52 38.9 48.9 42 45 42H44Z" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="39" x2="32" y2="25" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/><polyline points="28,32 32,25 36,32" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upload-text">Click or drag to upload your science fair board<br><span style="color:var(--text-dim);font-size:11px">JPG, PNG, WEBP or PDF · Vision model required</span></div>`;
   document.getElementById('upload-area').classList.remove('has-image');
   document.getElementById('project-abstract').value = '';
   document.getElementById('setup-screen').style.display = 'block';
-  // Re-apply user fair preference
-  const p = getUserProfile();
-  if (p?.fair) setLevel(p.fair);
+  const p = getUserProfile(); if (p?.fair) setLevel(p.fair);
 }
 
 // ═══════════════════════════════════════════
@@ -2589,32 +2858,23 @@ function toggleTheme() {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   const newTheme = isLight ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', newTheme === 'dark' ? '' : 'light');
-  const icon = newTheme === 'light' ? '☀️' : '🌙';
-  document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = icon);
   localStorage.setItem('scijudge-theme', newTheme);
 }
 (function() {
   const saved = localStorage.getItem('scijudge-theme');
   if (saved === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = '☀️');
-    });
   }
 })();
 
 // ═══════════════════════════════════════════
 //  AUTH
 // ═══════════════════════════════════════════
-function getUsers() {
-  try { return JSON.parse(localStorage.getItem('scijudge-users') || '{}'); } catch(e) { return {}; }
-}
+function getUsers() { try { return JSON.parse(localStorage.getItem('scijudge-users') || '{}'); } catch(e) { return {}; } }
 function saveUsers(u) { localStorage.setItem('scijudge-users', JSON.stringify(u)); }
 
 function switchLoginTab(tab) {
-  document.querySelectorAll('.login-tab').forEach((t, i) => {
-    t.classList.toggle('active', (i === 0 && tab === 'signin') || (i === 1 && tab === 'signup'));
-  });
+  document.querySelectorAll('.login-tab').forEach((t, i) => { t.classList.toggle('active', (i === 0 && tab === 'signin') || (i === 1 && tab === 'signup')); });
   document.getElementById('panel-signin').classList.toggle('active', tab === 'signin');
   document.getElementById('panel-signup').classList.toggle('active', tab === 'signup');
 }
@@ -2623,29 +2883,22 @@ function showError(id, msg) { const el = document.getElementById(id); el.textCon
 function showSuccess(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
 
 async function doSignIn() {
-  const userVal = document.getElementById('signin-user').value.trim();
-  const pass    = document.getElementById('signin-pass').value;
+  const userVal = document.getElementById('signin-user').value.trim(); const pass = document.getElementById('signin-pass').value;
   if (!userVal || !pass) { showError('signin-error', 'Please enter your username/email and password.'); return; }
-  const users = getUsers();
-  const user  = Object.values(users).find(u => u.username === userVal || u.email === userVal);
+  const users = getUsers(); const user = Object.values(users).find(u => u.username === userVal || u.email === userVal);
   if (!user) { showError('signin-error', 'No account found with that username or email.'); return; }
   const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass + user.salt));
   const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,'0')).join('');
   if (hashHex !== user.passHash) { showError('signin-error', 'Incorrect password.'); return; }
-  if (document.getElementById('remember-me').checked) {
-    localStorage.setItem('scijudge-session', JSON.stringify({ username: user.username, name: user.name, email: user.email }));
-  } else {
-    sessionStorage.setItem('scijudge-session', JSON.stringify({ username: user.username, name: user.name, email: user.email }));
-  }
+  if (document.getElementById('remember-me').checked) localStorage.setItem('scijudge-session', JSON.stringify({ username: user.username, name: user.name, email: user.email }));
+  else sessionStorage.setItem('scijudge-session', JSON.stringify({ username: user.username, name: user.name, email: user.email }));
   loginSuccess({ username: user.username, name: user.name, email: user.email });
 }
 
 async function doSignUp() {
-  const name     = document.getElementById('signup-name').value.trim();
-  const email    = document.getElementById('signup-email').value.trim();
-  const username = document.getElementById('signup-username').value.trim();
-  const pass     = document.getElementById('signup-pass').value;
-  const confirm  = document.getElementById('signup-confirm').value;
+  const name = document.getElementById('signup-name').value.trim(); const email = document.getElementById('signup-email').value.trim();
+  const username = document.getElementById('signup-username').value.trim(); const pass = document.getElementById('signup-pass').value;
+  const confirm = document.getElementById('signup-confirm').value;
   if (!name || !email || !username || !pass) { showError('signup-error', 'All fields are required.'); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('signup-error', 'Please enter a valid email address.'); return; }
   if (username.length < 3) { showError('signup-error', 'Username must be at least 3 characters.'); return; }
@@ -2654,16 +2907,12 @@ async function doSignUp() {
   const users = getUsers();
   if (users[username]) { showError('signup-error', 'That username is already taken.'); return; }
   if (Object.values(users).find(u => u.email === email)) { showError('signup-error', 'An account with that email already exists.'); return; }
-  const salt    = crypto.randomUUID();
+  const salt = crypto.randomUUID();
   const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass + salt));
   const passHash = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,'0')).join('');
-  users[username] = { username, name, email, salt, passHash };
-  saveUsers(users);
+  users[username] = { username, name, email, salt, passHash }; saveUsers(users);
   showSuccess('signup-success', '✓ Account created! Signing you in...');
-  setTimeout(() => {
-    sessionStorage.setItem('scijudge-session', JSON.stringify({ username, name, email }));
-    loginSuccess({ username, name, email });
-  }, 1000);
+  setTimeout(() => { sessionStorage.setItem('scijudge-session', JSON.stringify({ username, name, email })); loginSuccess({ username, name, email }); }, 1000);
 }
 
 function doGoogleSignIn() {
@@ -2672,11 +2921,7 @@ function doGoogleSignIn() {
   notice.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border-bright);color:var(--text);padding:14px 22px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-family:"Source Sans 3",sans-serif;max-width:340px;text-align:center;';
   notice.innerHTML = '<strong style="color:var(--cyan)">Google OAuth</strong><br><span style="color:var(--text-muted);font-size:12px">Demo: signing in as Google user.</span>';
   document.body.appendChild(notice);
-  setTimeout(() => {
-    document.body.removeChild(notice);
-    sessionStorage.setItem('scijudge-session', JSON.stringify(mockGoogleUser));
-    loginSuccess(mockGoogleUser);
-  }, 2200);
+  setTimeout(() => { document.body.removeChild(notice); sessionStorage.setItem('scijudge-session', JSON.stringify(mockGoogleUser)); loginSuccess(mockGoogleUser); }, 2200);
 }
 
 function loginSuccess(user) {
@@ -2687,35 +2932,24 @@ function loginSuccess(user) {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = 'block';
   updateSessionsBadge();
-
-  // Check if onboarding needed
   const profile = getUserProfile();
   if (!profile || !profile.preferredName || !profile.source) {
-    obStep = 0;
-    obSelectedFair   = profile?.fair   || 'state';
-    obSelectedSource = profile?.source || '';
-    document.getElementById('onboarding-overlay').classList.add('visible');
-    renderObStep();
+    obStep = 0; obSelectedFair = profile?.fair || 'state'; obSelectedSource = profile?.source || '';
+    document.getElementById('onboarding-overlay').classList.add('visible'); renderObStep();
   } else {
-    // Apply saved preferences
     if (profile.fair) setLevel(profile.fair);
     const nameField = document.getElementById('student-name');
     if (nameField && !nameField.value) nameField.value = profile.preferredName;
   }
-  // Show setup by default
   document.getElementById('setup-screen').style.display = 'block';
   switchAppTab('judge');
 }
 
 function doSignOut() {
-  currentUser = null;
-  localStorage.removeItem('scijudge-session');
-  sessionStorage.removeItem('scijudge-session');
+  currentUser = null; localStorage.removeItem('scijudge-session'); sessionStorage.removeItem('scijudge-session');
   document.querySelectorAll('.user-menu').forEach(m => m.classList.remove('open'));
-  document.getElementById('app-shell').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('signin-user').value = '';
-  document.getElementById('signin-pass').value = '';
+  document.getElementById('app-shell').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('signin-user').value = ''; document.getElementById('signin-pass').value = '';
 }
 
 function showForgot() { alert('Password reset: In a production app this would send a reset email. For now, create a new account or check your saved credentials.'); }
@@ -2724,19 +2958,11 @@ function toggleUserMenu(id) {
   document.querySelectorAll('.user-menu').forEach(m => { if (m.id !== id) m.classList.remove('open'); });
   document.getElementById(id).classList.toggle('open');
 }
-document.addEventListener('click', e => {
-  if (!e.target.closest('.user-avatar') && !e.target.closest('.user-menu'))
-    document.querySelectorAll('.user-menu').forEach(m => m.classList.remove('open'));
-});
+document.addEventListener('click', e => { if (!e.target.closest('.user-avatar') && !e.target.closest('.user-menu')) document.querySelectorAll('.user-menu').forEach(m => m.classList.remove('open')); });
 
 (function checkSession() {
   const saved = localStorage.getItem('scijudge-session') || sessionStorage.getItem('scijudge-session');
-  if (saved) {
-    try {
-      const user = JSON.parse(saved);
-      if (user && user.username) { loginSuccess(user); return; }
-    } catch(e) {}
-  }
+  if (saved) { try { const user = JSON.parse(saved); if (user && user.username) { loginSuccess(user); return; } } catch(e) {} }
 })();
 
 // ═══════════════════════════════════════════
@@ -2771,27 +2997,17 @@ function startTimer() {
           (async () => {
             stopListening(); isThinking = false;
             const transitionMsg = "Your seven minutes are up — great job presenting. Now I'd like to ask you some questions based on what I heard.";
-            addMessage('ai', transitionMsg);
-            conversationMessages.push({ role: 'assistant', content: transitionMsg });
-            questionMode = 'interrupt';
-            document.getElementById('input-hint').textContent = "Answer the judge's questions";
+            addMessage('ai', transitionMsg); conversationMessages.push({ role: 'assistant', content: transitionMsg });
+            questionMode = 'interrupt'; document.getElementById('input-hint').textContent = "Answer the judge's questions";
             conversationMessages.push({ role: 'user', content: '[JUDGE NOTE: Presentation time over. Begin Q&A with your most important probing questions.]' });
             await speakAI(transitionMsg);
             try {
               const firstQ = await callOllama(chatModelName, conversationMessages, false);
-              if (firstQ) {
-                conversationMessages.push({ role: 'assistant', content: firstQ });
-                addMessage('ai', firstQ);
-                if (firstQ.includes('?')) { questionCount++; document.getElementById('question-count').textContent = questionCount; }
-                await speakAI(firstQ);
-              }
+              if (firstQ) { conversationMessages.push({ role: 'assistant', content: firstQ }); addMessage('ai', firstQ); if (firstQ.includes('?')) { questionCount++; document.getElementById('question-count').textContent = questionCount; } await speakAI(firstQ); }
             } catch(e) {}
             startListening();
           })();
-        } else {
-          addMessage('ai', "Time's up! Great work. Let me now evaluate your presentation.");
-          setTimeout(() => endSession(), 1200);
-        }
+        } else { addMessage('ai', "Time's up! Great work. Let me now evaluate your presentation."); setTimeout(() => endSession(), 1200); }
       }
     }
   }, 1000);
@@ -2800,16 +3016,12 @@ function startTimer() {
 function stopTimer() { clearInterval(timerInterval); timerInterval = null; }
 
 function updateTimerDisplay() {
-  const el = document.getElementById('timer-display');
-  const bar = document.getElementById('timer-bar');
+  const el = document.getElementById('timer-display'); const bar = document.getElementById('timer-bar');
   if (!el || !bar) return;
-  const mins = Math.floor(timerSeconds / 60);
-  const secs = timerSeconds % 60;
+  const mins = Math.floor(timerSeconds / 60); const secs = timerSeconds % 60;
   el.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
   const pct = (timerSeconds / SESSION_DURATION) * 100;
-  bar.style.width = pct + '%';
-  el.className = 'timer-display';
-  bar.style.background = 'var(--cyan)';
+  bar.style.width = pct + '%'; el.className = 'timer-display'; bar.style.background = 'var(--cyan)';
   if (timerSeconds <= 60) { el.classList.add('danger'); bar.style.background = 'var(--danger)'; }
   else if (timerSeconds <= 120) { el.classList.add('warning'); bar.style.background = 'var(--warning)'; }
 }
@@ -2821,12 +3033,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const ta = document.getElementById('project-abstract');
   if (ta) ta.addEventListener('input', function() {
     const words = this.value.trim() === '' ? [] : this.value.trim().split(/\s+/);
-    const count = words.length;
-    const counter = document.getElementById('abstract-word-count');
+    const count = words.length; const counter = document.getElementById('abstract-word-count');
     counter.textContent = `${count} / 250 words`;
     if (count > 250) { counter.style.color = 'var(--danger)'; this.value = words.slice(0, 250).join(' '); counter.textContent = '250 / 250 words'; }
-    else if (count > 220) { counter.style.color = 'var(--warning)'; }
-    else { counter.style.color = 'var(--text-dim)'; }
+    else if (count > 220) counter.style.color = 'var(--warning)';
+    else counter.style.color = 'var(--text-dim)';
   });
 });
 
@@ -2838,12 +3049,10 @@ async function toggleCamera() { cameraActive ? stopCamera() : await startCamera(
 async function startCamera() {
   try {
     cameraStream = await navigator.mediaDevices.getUserMedia({ video: { width:{ideal:640}, height:{ideal:480}, facingMode:'user' }, audio:false });
-    const video = document.getElementById('camera-video');
-    video.srcObject = cameraStream;
+    const video = document.getElementById('camera-video'); video.srcObject = cameraStream;
     document.getElementById('camera-feed-wrap').style.display = 'block';
     document.getElementById('camera-off-placeholder').style.display = 'none';
-    const btn = document.getElementById('camera-toggle-btn');
-    btn.textContent = 'Stop Camera'; btn.classList.add('active');
+    const btn = document.getElementById('camera-toggle-btn'); btn.textContent = 'Stop Camera'; btn.classList.add('active');
     document.getElementById('bl-metrics').style.display = 'flex';
     document.getElementById('bl-scan-status').textContent = 'Analyzing every 15 seconds…';
     cameraActive = true; cameraCanvas = document.createElement('canvas');
@@ -2859,41 +3068,28 @@ function stopCamera() {
   document.getElementById('camera-off-placeholder').style.display = 'flex';
   const btn = document.getElementById('camera-toggle-btn');
   if (btn) { btn.textContent = 'Start Camera'; btn.classList.remove('active'); }
-  const bl = document.getElementById('bl-metrics');
-  if (bl) bl.style.display = 'none';
-  const bls = document.getElementById('bl-scan-status');
-  if (bls) bls.textContent = 'Start camera to enable body language analysis';
+  const bl = document.getElementById('bl-metrics'); if (bl) bl.style.display = 'none';
+  const bls = document.getElementById('bl-scan-status'); if (bls) bls.textContent = 'Start camera to enable body language analysis';
 }
 
 function captureFrame() {
-  const video = document.getElementById('camera-video');
-  if (!video || !cameraCanvas) return null;
+  const video = document.getElementById('camera-video'); if (!video || !cameraCanvas) return null;
   cameraCanvas.width = 320; cameraCanvas.height = 240;
-  const ctx = cameraCanvas.getContext('2d');
-  ctx.drawImage(video, 0, 0, 320, 240);
+  const ctx = cameraCanvas.getContext('2d'); ctx.drawImage(video, 0, 0, 320, 240);
   return cameraCanvas.toDataURL('image/jpeg', 0.7).split(',')[1];
 }
 
 async function analyzeBodyLanguage() {
   if (!cameraActive || !visionModelName) return;
   const frameB64 = captureFrame(); if (!frameB64) return;
-  const badge = document.getElementById('camera-scan-badge');
-  badge.classList.add('visible');
+  const badge = document.getElementById('camera-scan-badge'); badge.classList.add('visible');
   document.getElementById('bl-scan-status').textContent = 'Scanning…';
-  const prompt = `Analyze this student's body language during a science fair presentation. Respond ONLY with valid JSON:
-{"eye_contact":<0-100>,"posture":<0-100>,"confidence":<0-100>,"engagement":<0-100>,"fidgeting":<0-100>,"facial_tension":<0-100>,"tip":"<one short actionable coaching tip, max 12 words>"}`;
+  const prompt = `Analyze this student's body language during a science fair presentation. Respond ONLY with valid JSON:\n{"eye_contact":<0-100>,"posture":<0-100>,"confidence":<0-100>,"engagement":<0-100>,"fidgeting":<0-100>,"facial_tension":<0-100>,"tip":"<one short actionable coaching tip, max 12 words>"}`;
   try {
     const raw = await callOllama(visionModelName, [{ role:'user', content:[{ type:'image_url', image_url:{ url:'data:image/jpeg;base64,'+frameB64 } },{ type:'text', text:prompt }] }], true);
-    const jsonMatch = raw.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('No JSON');
-    const d = JSON.parse(jsonMatch[0]);
-    bodyLangObservations.push({ timestamp: timerSeconds, ...d });
-    updateBLMetric('eye', d.eye_contact, true);
-    updateBLMetric('posture', d.posture, true);
-    updateBLMetric('confidence', d.confidence, true);
-    updateBLMetric('engagement', d.engagement, true);
-    updateBLMetric('fidget', d.fidgeting, false);
-    updateBLMetric('tension', d.facial_tension, false);
+    const jsonMatch = raw.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error('No JSON');
+    const d = JSON.parse(jsonMatch[0]); bodyLangObservations.push({ timestamp: timerSeconds, ...d });
+    updateBLMetric('eye', d.eye_contact, true); updateBLMetric('posture', d.posture, true); updateBLMetric('confidence', d.confidence, true); updateBLMetric('engagement', d.engagement, true); updateBLMetric('fidget', d.fidgeting, false); updateBLMetric('tension', d.facial_tension, false);
     if (d.tip) { document.getElementById('bl-tip-card').style.display = 'block'; document.getElementById('bl-tip-text').textContent = d.tip; }
     document.getElementById('bl-scan-status').textContent = 'Last scan: just now · Next in 15s';
   } catch(e) { document.getElementById('bl-scan-status').textContent = 'Analysis failed — retrying next scan'; }
@@ -2901,23 +3097,13 @@ async function analyzeBodyLanguage() {
 }
 
 function updateBLMetric(key, value, higherIsBetter) {
-  const valEl = document.getElementById('bl-' + key + '-val');
-  const barEl = document.getElementById('bl-' + key + '-bar');
+  const valEl = document.getElementById('bl-' + key + '-val'); const barEl = document.getElementById('bl-' + key + '-bar');
   if (!valEl || !barEl) return;
-  const pct = Math.min(100, Math.max(0, value));
-  barEl.style.width = pct + '%';
+  const pct = Math.min(100, Math.max(0, value)); barEl.style.width = pct + '%';
   let cls, label;
-  if (higherIsBetter) {
-    cls = pct >= 70 ? 'good' : pct >= 45 ? 'warn' : 'bad';
-    label = pct >= 85 ? 'Excellent' : pct >= 70 ? 'Good' : pct >= 45 ? 'Fair' : 'Needs work';
-    barEl.style.background = pct >= 70 ? 'var(--success)' : pct >= 45 ? 'var(--warning)' : 'var(--danger)';
-  } else {
-    cls = pct <= 30 ? 'good' : pct <= 60 ? 'warn' : 'bad';
-    label = pct <= 30 ? 'Low' : pct <= 60 ? 'Moderate' : 'High';
-    barEl.style.background = pct <= 30 ? 'var(--success)' : pct <= 60 ? 'var(--warning)' : 'var(--danger)';
-  }
-  valEl.className = 'bl-metric-val ' + cls;
-  valEl.textContent = label;
+  if (higherIsBetter) { cls = pct >= 70 ? 'good' : pct >= 45 ? 'warn' : 'bad'; label = pct >= 85 ? 'Excellent' : pct >= 70 ? 'Good' : pct >= 45 ? 'Fair' : 'Needs work'; barEl.style.background = pct >= 70 ? 'var(--success)' : pct >= 45 ? 'var(--warning)' : 'var(--danger)'; }
+  else { cls = pct <= 30 ? 'good' : pct <= 60 ? 'warn' : 'bad'; label = pct <= 30 ? 'Low' : pct <= 60 ? 'Moderate' : 'High'; barEl.style.background = pct <= 30 ? 'var(--success)' : pct <= 60 ? 'var(--warning)' : 'var(--danger)'; }
+  valEl.className = 'bl-metric-val ' + cls; valEl.textContent = label;
 }
 
 function getBodyLangSummary() {
@@ -2925,11 +3111,117 @@ function getBodyLangSummary() {
   const avg = (key) => Math.round(bodyLangObservations.reduce((s, o) => s + (o[key] || 0), 0) / bodyLangObservations.length);
   return { eye_contact: avg('eye_contact'), posture: avg('posture'), confidence: avg('confidence'), engagement: avg('engagement'), fidgeting: avg('fidgeting'), facial_tension: avg('facial_tension'), scans: bodyLangObservations.length };
 }
+
+// ═══════════════════════════════════════════════
+//  APP MODE (Presentations / Science Fair)
+// ═══════════════════════════════════════════════
+let appMode = 'presentations';
+let sfJudges = [], sfJudgeIndex = 0, sfExchangeCount = 0;
+const SF_EXCHANGES_PER_JUDGE = 3;
+const SF_VOICES = ['Aoede', 'Charon', 'Fenrir', 'Kore'];
+
+function switchAppMode(mode) {
+  appMode = mode;
+  document.getElementById('pill-presentations').classList.toggle('active', mode === 'presentations');
+  document.getElementById('pill-sciencefair').classList.toggle('active', mode === 'sciencefair');
+  document.getElementById('sf-judge-preview').style.display = mode === 'sciencefair' ? 'block' : 'none';
+  document.body.classList.add('site-shaking');
+  setTimeout(() => document.body.classList.remove('site-shaking'), 600);
+}
+
+function syncDiffBtns() {
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.level === competitionLevel);
+  });
+}
+
+async function generateJudges(abstract, category) {
+  const prompt = `You are setting up a science fair judging panel. Given this project abstract and category, generate 4 judges with different relationships to the field.
+Abstract: ${abstract || 'No abstract provided.'}
+Category: ${category}
+
+Return ONLY valid JSON (no markdown):
+[
+  {"name":"<First Last>","field":"<specific field, max 5 words>","proximity":"same","personality":"<2 sentences describing judging style>"},
+  {"name":"<First Last>","field":"<adjacent STEM field>","proximity":"close","personality":"<2 sentences>"},
+  {"name":"<First Last>","field":"<different STEM field>","proximity":"diff","personality":"<2 sentences>"},
+  {"name":"<First Last>","field":"<non-STEM background>","proximity":"unrelated","personality":"<2 sentences>"}
+]`;
+  try {
+    const raw = await callOllama(chatModelName, [{ role:'user', content: prompt }], false);
+    const jsonMatch = raw.replace(/```json|```/g,'').trim().match(/\[[\s\S]*\]/);
+    if (!jsonMatch) throw new Error('No JSON array');
+    const judges = JSON.parse(jsonMatch[0]);
+    return judges.map((j, i) => ({ ...j, voice: SF_VOICES[i % SF_VOICES.length], messages: [], color: ['var(--cyan)','var(--blue)','var(--warning)','var(--success)'][i] }));
+  } catch(e) {
+    console.warn('Judge generation failed, using fallback:', e);
+    return getFallbackJudges(category);
+  }
+}
+
+function getFallbackJudges(category) {
+  const names = [['Dr. Sarah Chen', 'Computational Biology'], ['Prof. Marcus Webb', 'Physics & Engineering'], ['Dr. Priya Nair', 'Environmental Science'], ['James Holbrook', 'Science Communication']];
+  const proxs = ['same','close','diff','unrelated'];
+  const personalities = [
+    'Deeply knowledgeable in your domain. Will probe statistical rigor and methodology closely.',
+    'Brings cross-disciplinary perspective. Focuses on broader scientific implications.',
+    'Evaluates clarity and communication. Asks about real-world applications.',
+    'Represents a general audience. Focuses on explanation and presentation quality.'
+  ];
+  return names.map(([name, field], i) => ({
+    name, field, proximity: proxs[i], personality: personalities[i],
+    voice: SF_VOICES[i], messages: [],
+    color: ['var(--cyan)','var(--blue)','var(--warning)','var(--success)'][i]
+  }));
+}
+
+function getJudgeSystemPrompt(judge, abstract, category, level) {
+  const levelCtx = level === 'regional' ? 'regional science fair' : level === 'international' ? 'ISEF International' : 'state-level science fair';
+  return `You are ${judge.name}, a judge at a ${levelCtx}. Your background: ${judge.field}.
+${judge.personality}
+You are part of a 4-judge rotating panel. When it is your turn, introduce yourself briefly (one sentence) then ask your first question.
+Project category: ${category}. ${abstract ? 'Abstract: ' + abstract : ''}
+Keep responses 2-4 sentences. Ask ONE focused question per turn. Sound human, not robotic.`;
+}
+
+function renderJudgesBar(judges) {
+  const bar = document.getElementById('judges-bar');
+  bar.innerHTML = '';
+  judges.forEach((j, i) => {
+    const initials = j.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const card = document.createElement('div');
+    card.className = 'judge-card' + (i === 0 ? ' active' : '');
+    card.id = 'judge-card-' + i;
+    card.innerHTML = `
+      <div class="judge-card-avatar" style="color:${j.color}">${initials}</div>
+      <div class="judge-card-info">
+        <div class="judge-card-name">${j.name}</div>
+        <div class="judge-card-field">${j.field}</div>
+        <span class="judge-proximity-tag ${j.proximity}">${j.proximity === 'same' ? 'Same Field' : j.proximity === 'close' ? 'Adjacent' : j.proximity === 'diff' ? 'Different' : 'Outsider'}</span>
+      </div>
+      <div class="judge-card-dot"></div>`;
+    bar.appendChild(card);
+  });
+  bar.classList.add('visible');
+}
+
+function setActiveJudge(idx) {
+  document.querySelectorAll('.judge-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+}
+
+async function speakAsJudge(judge, text) {
+  isAISpeaking = true; setStatus('speaking', 'Speaking...');
+  if (geminiOnline) {
+    try {
+      const res = await fetch(`${GEMINI_SERVER}/tts`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text, voice: judge.voice }) });
+      if (!res.ok) throw new Error('TTS error');
+      await playAudioBlob(await res.blob());
+      isAISpeaking = false; return;
+    } catch(e) { /* fall through */ }
+  }
+  await speakBrowser(text);
+  isAISpeaking = false;
+}
 </script>
-<!-- BOARD LIGHTBOX -->
-<div id="board-lightbox" onclick="closeLightbox()">
-  <button id="board-lightbox-close" onclick="closeLightbox()">✕</button>
-  <img id="board-lightbox-img" src="" alt="Science fair board">
-</div>
 </body>
 </html>
