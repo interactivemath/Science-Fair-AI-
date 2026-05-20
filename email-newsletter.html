@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SciJudge Newsletter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Source+Code+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #050d1a;
+  --surface: #0a1628;
+  --surface2: #0d1e36;
+  --surface3: #112244;
+  --border: #1a3050;
+  --border-bright: #2a4a70;
+  --cyan: #00c8f0;
+  --cyan-dim: #007a94;
+  --blue: #3a7ef5;
+  --text: #c8daea;
+  --text-muted: #5a7a98;
+  --text-dim: #3a5a78;
+  --success: #00e5a0;
+  --warning: #ffd166;
+}
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Source Sans 3', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,200,240,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,240,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.bg-glow {
+  position: fixed; pointer-events: none; z-index: 0;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,200,240,0.06) 0%, transparent 65%);
+  top: -200px; right: -100px;
+  animation: glow-drift 18s ease-in-out infinite alternate;
+}
+.bg-glow-2 {
+  position: fixed; pointer-events: none; z-index: 0;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(58,126,245,0.05) 0%, transparent 65%);
+  bottom: -150px; left: -100px;
+  animation: glow-drift 22s ease-in-out infinite alternate-reverse;
+}
+@keyframes glow-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(40px, 30px) scale(1.08); }
+}
+
+/* ── PAGE LAYOUT ── */
+.page {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 24px 80px;
+}
+
+/* ── HEADER ── */
+.header {
+  width: 100%; max-width: 700px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 0 48px;
+}
+.logo {
+  font-size: 20px; font-weight: 600; color: var(--cyan); letter-spacing: 0.3px;
+  text-decoration: none;
+}
+.logo span { color: var(--text-muted); font-weight: 300; font-size: 13px; font-style: italic; }
+.back-link {
+  font-size: 12px; color: var(--text-muted); letter-spacing: 0.3px;
+  text-decoration: none; display: flex; align-items: center; gap: 6px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--cyan); }
+
+/* ── HERO ── */
+.hero {
+  width: 100%; max-width: 700px;
+  text-align: center; margin-bottom: 56px;
+  animation: fade-up 0.7s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-eyebrow {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--cyan-dim); margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: ''; width: 32px; height: 1px; background: var(--border);
+}
+
+.hero-title {
+  font-size: clamp(36px, 6vw, 58px); font-weight: 300; line-height: 1.08;
+  letter-spacing: -0.5px; margin-bottom: 18px;
+}
+.hero-title em { color: var(--cyan); font-style: italic; font-weight: 400; }
+
+.hero-sub {
+  font-family: 'Lora', serif; font-size: 17px; line-height: 1.75;
+  color: var(--text-muted); max-width: 480px; margin: 0 auto 28px;
+}
+
+.hero-meta {
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+  flex-wrap: wrap;
+}
+.hero-pill {
+  font-size: 11px; letter-spacing: 1px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-muted); padding: 5px 14px; border-radius: 20px;
+  display: flex; align-items: center; gap: 6px;
+}
+.hero-pill-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--success);
+  box-shadow: 0 0 6px var(--success); flex-shrink: 0;
+}
+
+/* ── MAIN CARD ── */
+.main-card {
+  width: 100%; max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  border-radius: 16px; overflow: hidden;
+  animation: fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.12s both;
+  margin-bottom: 48px;
+}
+
+.card-top {
+  padding: 36px 40px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--text-muted); display: block; margin-bottom: 7px;
+}
+.form-input {
+  width: 100%; padding: 13px 16px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Source Sans 3', sans-serif; font-size: 14px;
+  border-radius: 8px; outline: none; transition: border-color 0.2s, background 0.2s;
+}
+.form-input:focus { border-color: var(--cyan-dim); background: var(--surface3); }
+.form-input::placeholder { color: var(--text-dim); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+
+/* Frequency picker */
+.freq-group { margin-bottom: 22px; }
+.freq-group label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--text-muted); display: block; margin-bottom: 10px;
+}
+.freq-options { display: flex; gap: 8px; }
+.freq-btn {
+  flex: 1; padding: 10px 8px; border-radius: 8px; cursor: pointer;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-muted); font-family: 'Source Sans 3', sans-serif;
+  font-size: 13px; text-align: center; transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.freq-btn:hover { border-color: var(--cyan-dim); color: var(--text); }
+.freq-btn.active { border-color: var(--cyan); background: var(--surface3); color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); }
+.freq-btn-name { font-size: 13px; font-weight: 600; }
+.freq-btn-desc { font-size: 10px; color: inherit; opacity: 0.7; }
+
+/* Topics */
+.topics-group { margin-bottom: 22px; }
+.topics-label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--text-muted); margin-bottom: 10px; display: block;
+}
+.topics-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.topic-chip {
+  padding: 6px 14px; border-radius: 20px; cursor: pointer;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 12px; font-weight: 500;
+  transition: all 0.2s; user-select: none;
+}
+.topic-chip:hover { border-color: var(--cyan-dim); color: var(--text); }
+.topic-chip.selected { border-color: var(--cyan); background: var(--surface3); color: var(--cyan); }
+.topic-chip.selected::before { content: '✓ '; font-size: 10px; }
+
+.subscribe-btn {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, #0a4a8a, #0062aa);
+  border: 1px solid #1a6abf; color: #fff;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  border-radius: 8px; cursor: pointer; transition: all 0.2s;
+}
+.subscribe-btn:hover { background: linear-gradient(135deg, #0d5aa0, #0075cc); transform: translateY(-1px); }
+.subscribe-btn:active { transform: translateY(0); }
+.subscribe-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.privacy-note {
+  text-align: center; font-size: 11px; color: var(--text-dim);
+  margin-top: 12px; line-height: 1.5; letter-spacing: 0.2px;
+}
+
+/* Preview section */
+.card-bottom { padding: 28px 40px; }
+.preview-label {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--cyan-dim); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.preview-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.preview-items { display: flex; flex-direction: column; gap: 12px; }
+.preview-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 16px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.preview-item:hover { border-color: var(--border-bright); }
+.preview-icon {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: var(--surface3); border: 1px solid var(--border-bright);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.preview-text-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.preview-text-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; font-family: 'Lora', serif; font-style: italic; }
+
+/* ── SUCCESS STATE ── */
+#success-state {
+  display: none;
+  width: 100%; max-width: 560px;
+  animation: success-pop 0.5s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes success-pop {
+  from { opacity: 0; transform: scale(0.94) translateY(16px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.success-card {
+  background: var(--surface);
+  border: 1px solid var(--success);
+  border-radius: 16px; padding: 52px 44px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0,229,160,0.06);
+}
+.success-icon {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(0,229,160,0.1);
+  border: 2px solid var(--success);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px; font-size: 28px;
+}
+.success-title {
+  font-size: 34px; font-weight: 300; margin-bottom: 10px;
+}
+.success-title em { color: var(--success); font-style: italic; }
+.success-sub {
+  font-family: 'Lora', serif; font-size: 15px; color: var(--text-muted);
+  line-height: 1.7; margin-bottom: 28px; max-width: 360px; margin-left: auto; margin-right: auto;
+}
+.success-detail {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 18px; margin-bottom: 28px;
+}
+.success-detail-email { font-size: 14px; color: var(--cyan); font-weight: 500; }
+.success-detail-freq { font-size: 12px; color: var(--text-muted); }
+.success-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.success-back-btn {
+  padding: 11px 24px; background: transparent;
+  border: 1px solid var(--border-bright); color: var(--text);
+  font-family: 'Source Sans 3', sans-serif; font-size: 13px;
+  border-radius: 8px; cursor: pointer; transition: all 0.2s;
+}
+.success-back-btn:hover { background: var(--surface2); }
+.success-another-btn {
+  padding: 11px 24px;
+  background: transparent; border: 1px solid var(--success);
+  color: var(--success); font-family: 'Source Sans 3', sans-serif;
+  font-size: 13px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+}
+.success-another-btn:hover { background: rgba(0,229,160,0.08); }
+
+/* ── SOCIAL PROOF ── */
+.social-proof {
+  width: 100%; max-width: 560px;
+  text-align: center;
+  animation: fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.24s both;
+}
+.social-proof-num {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 42px; font-weight: 600; color: var(--cyan); line-height: 1;
+  margin-bottom: 6px;
+}
+.social-proof-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; }
+.social-avatars {
+  display: flex; justify-content: center; margin-bottom: 16px;
+}
+.social-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface3); border: 2px solid var(--bg);
+  margin-left: -8px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--cyan);
+}
+.social-avatar:first-child { margin-left: 0; }
+.social-quote {
+  font-family: 'Lora', serif; font-size: 14px; color: var(--text-muted);
+  font-style: italic; line-height: 1.7; max-width: 400px; margin: 16px auto 0;
+}
+
+/* ── ERROR ── */
+.form-error {
+  background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3);
+  color: #ff6b6b; font-size: 12px; padding: 10px 14px;
+  border-radius: 6px; margin-bottom: 14px; display: none; line-height: 1.5;
+}
+
+/* ── ADMIN PANEL ── */
+#admin-toggle {
+  position: fixed; bottom: 20px; right: 20px; z-index: 500;
+  background: var(--surface); border: 1px solid var(--border-bright);
+  color: var(--text-muted); font-family: 'Source Code Pro', monospace;
+  font-size: 10px; letter-spacing: 1px; padding: 8px 14px;
+  border-radius: 4px; cursor: pointer; transition: all 0.2s;
+}
+#admin-toggle:hover { border-color: var(--cyan); color: var(--cyan); }
+
+#admin-panel {
+  display: none; position: fixed; bottom: 60px; right: 20px; z-index: 500;
+  background: var(--surface); border: 1px solid var(--border-bright);
+  border-radius: 10px; padding: 20px; width: 320px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  max-height: 420px; overflow-y: auto;
+}
+#admin-panel::-webkit-scrollbar { width: 3px; }
+#admin-panel::-webkit-scrollbar-thumb { background: var(--border); }
+.admin-title {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--cyan-dim); margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-count {
+  font-size: 20px; font-weight: 600; color: var(--cyan);
+  margin-bottom: 12px;
+}
+.admin-table {
+  width: 100%; font-size: 11px; border-collapse: collapse;
+}
+.admin-table th {
+  text-align: left; color: var(--text-dim); padding: 4px 6px;
+  border-bottom: 1px solid var(--border); font-weight: 600;
+  font-family: 'Source Code Pro', monospace; letter-spacing: 0.5px;
+}
+.admin-table td { padding: 6px 6px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+.admin-empty { color: var(--text-dim); font-size: 12px; text-align: center; padding: 20px 0; }
+.admin-export-btn {
+  width: 100%; margin-top: 12px; padding: 8px;
+  background: var(--surface2); border: 1px solid var(--border-bright);
+  color: var(--cyan); font-family: 'Source Code Pro', monospace;
+  font-size: 10px; letter-spacing: 1px; border-radius: 4px; cursor: pointer;
+}
+.admin-export-btn:hover { background: var(--surface3); }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-glow-2"></div>
+
+<div class="page">
+  <div class="header">
+    <a href="#" class="logo">⬡ SciJudge <span>/ LISEF · ISEF</span></a>
+    <a href="scijudge_app.html" class="back-link">← Back to SciJudge</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Weekly Dispatch</div>
+    <h1 class="hero-title">Stay sharp.<br>Win your <em>science fair.</em></h1>
+    <p class="hero-sub">Tips, rubric breakdowns, alumni success stories, and exclusive practice prompts — delivered to your inbox every week.</p>
+    <div class="hero-meta">
+      <div class="hero-pill"><div class="hero-pill-dot"></div>Free forever</div>
+      <div class="hero-pill"><div class="hero-pill-dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></div>No spam, ever</div>
+      <div class="hero-pill"><div class="hero-pill-dot" style="background:var(--warning);box-shadow:0 0 6px var(--warning)"></div>Unsubscribe anytime</div>
+    </div>
+  </div>
+
+  <!-- SIGNUP FORM CARD -->
+  <div class="main-card" id="signup-card">
+
+    <div class="card-top">
+      <div id="form-error" class="form-error"></div>
+
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label>First Name</label>
+          <input type="text" class="form-input" id="sub-fname" placeholder="Alex">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Last Name <span style="color:var(--text-dim);font-weight:400">(optional)</span></label>
+          <input type="text" class="form-input" id="sub-lname" placeholder="Johnson">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" class="form-input" id="sub-email" placeholder="you@school.edu">
+      </div>
+
+      <div class="form-group">
+        <label>School / Organization <span style="color:var(--text-dim);font-weight:400">(optional)</span></label>
+        <input type="text" class="form-input" id="sub-school" placeholder="e.g. Westbury High School">
+      </div>
+
+      <div class="freq-group">
+        <label>How often do you want to hear from us?</label>
+        <div class="freq-options">
+          <button class="freq-btn" id="freq-weekly" onclick="setFreq('weekly')">
+            <span class="freq-btn-name">Weekly</span>
+            <span class="freq-btn-desc">Every Monday</span>
+          </button>
+          <button class="freq-btn active" id="freq-biweekly" onclick="setFreq('biweekly')">
+            <span class="freq-btn-name">Bi-weekly</span>
+            <span class="freq-btn-desc">Every 2 weeks</span>
+          </button>
+          <button class="freq-btn" id="freq-monthly" onclick="setFreq('monthly')">
+            <span class="freq-btn-name">Monthly</span>
+            <span class="freq-btn-desc">Digest format</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topics-group">
+        <span class="topics-label">What topics interest you most? <span style="color:var(--text-dim);font-weight:400">(select all that apply)</span></span>
+        <div class="topics-grid">
+          <div class="topic-chip selected" onclick="toggleTopic(this)">Judging Tips</div>
+          <div class="topic-chip selected" onclick="toggleTopic(this)">Rubric Breakdowns</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">ISEF Prep</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">LISEF Strategies</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">Project Ideas</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">Alumni Stories</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">Statistical Methods</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">Interview Practice</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">Abstract Writing</div>
+          <div class="topic-chip" onclick="toggleTopic(this)">Board Design</div>
+        </div>
+      </div>
+
+      <button class="subscribe-btn" id="sub-btn" onclick="doSubscribe()">Subscribe — It's Free →</button>
+      <p class="privacy-note">We'll never share your email. Data stored locally and exportable as CSV.</p>
+    </div>
+
+    <!-- PREVIEW SECTION -->
+    <div class="card-bottom">
+      <div class="preview-label">What's inside each edition</div>
+      <div class="preview-items">
+        <div class="preview-item">
+          <div class="preview-icon">🏆</div>
+          <div>
+            <div class="preview-text-name">Weekly Practice Prompt</div>
+            <div class="preview-text-desc">A real judge question with a model answer and scoring breakdown — so you know exactly what earns points.</div>
+          </div>
+        </div>
+        <div class="preview-item">
+          <div class="preview-icon">📊</div>
+          <div>
+            <div class="preview-text-name">Rubric Deep Dive</div>
+            <div class="preview-text-desc">One rubric category per week, explained with examples of high-scoring and low-scoring responses.</div>
+          </div>
+        </div>
+        <div class="preview-item">
+          <div class="preview-icon">🔬</div>
+          <div>
+            <div class="preview-text-name">Alumni Spotlight</div>
+            <div class="preview-text-desc">How past ISEF finalists prepared, what surprised them at the fair, and what they'd do differently.</div>
+          </div>
+        </div>
+        <div class="preview-item">
+          <div class="preview-icon">⚡</div>
+          <div>
+            <div class="preview-text-name">New Features & Updates</div>
+            <div class="preview-text-desc">First to know about new SciJudge capabilities, model upgrades, and community challenges.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS STATE -->
+  <div id="success-state">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <h2 class="success-title">You're <em>in.</em></h2>
+      <p class="success-sub">Welcome to the SciJudge community. Your first edition lands in your inbox soon — keep an eye out for it.</p>
+      <div class="success-detail">
+        <span class="success-detail-email" id="success-email-display">—</span>
+        <span style="color:var(--border-bright)">·</span>
+        <span class="success-detail-freq" id="success-freq-display">—</span>
+      </div>
+      <div class="success-actions">
+        <button class="success-back-btn" onclick="window.location.href='scijudge_app.html'">← Back to SciJudge</button>
+        <button class="success-another-btn" onclick="showFormAgain()">Subscribe another email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIAL PROOF -->
+  <div class="social-proof" id="social-proof-section">
+    <div class="social-avatars">
+      <div class="social-avatar">AJ</div>
+      <div class="social-avatar">MK</div>
+      <div class="social-avatar">RS</div>
+      <div class="social-avatar">LP</div>
+      <div class="social-avatar">+</div>
+    </div>
+    <div class="social-proof-num" id="sub-count-display">—</div>
+    <div class="social-proof-label">students already subscribed</div>
+    <p class="social-quote">"The weekly rubric breakdowns were the single biggest thing that helped me go from a 74 to a 91 at regionals."<br><span style="color:var(--text-dim);font-size:12px;font-style:normal;font-family:'Source Code Pro',monospace;letter-spacing:1px">— LISEF 2024 finalist</span></p>
+  </div>
+
+</div>
+
+<!-- ADMIN PANEL -->
+<button id="admin-toggle" onclick="toggleAdmin()">ADMIN ▲</button>
+<div id="admin-panel">
+  <div class="admin-title">
+    Subscriber List
+    <span id="admin-count-label" style="color:var(--text-muted);font-weight:400">0 total</span>
+  </div>
+  <div id="admin-list-content">
+    <div class="admin-empty">No subscribers yet.</div>
+  </div>
+  <button class="admin-export-btn" onclick="exportSubscribers()">↓ Export as CSV</button>
+</div>
+
+<script>
+let selectedFreq = 'biweekly';
+let adminOpen = false;
+
+// ── SEED COUNT (simulated base) ──
+const BASE_COUNT = 312;
+
+function getSubscribers() {
+  try { return JSON.parse(localStorage.getItem('scijudge-newsletter') || '[]'); } catch(e) { return []; }
+}
+function saveSubscribers(list) {
+  localStorage.setItem('scijudge-newsletter', JSON.stringify(list));
+}
+
+function updateCountDisplay() {
+  const count = getSubscribers().length + BASE_COUNT;
+  const el = document.getElementById('sub-count-display');
+  if (el) el.textContent = count.toLocaleString();
+}
+updateCountDisplay();
+
+function setFreq(f) {
+  selectedFreq = f;
+  document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('freq-' + f).classList.add('active');
+}
+
+function toggleTopic(el) {
+  el.classList.toggle('selected');
+}
+
+function doSubscribe() {
+  const fname  = document.getElementById('sub-fname').value.trim();
+  const lname  = document.getElementById('sub-lname').value.trim();
+  const email  = document.getElementById('sub-email').value.trim();
+  const school = document.getElementById('sub-school').value.trim();
+  const errEl  = document.getElementById('form-error');
+  errEl.style.display = 'none';
+
+  if (!fname) {
+    errEl.textContent = 'Please enter your first name.';
+    errEl.style.display = 'block';
+    document.getElementById('sub-fname').focus();
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.style.display = 'block';
+    document.getElementById('sub-email').focus();
+    return;
+  }
+
+  const subs = getSubscribers();
+  if (subs.find(s => s.email.toLowerCase() === email.toLowerCase())) {
+    errEl.textContent = "You're already subscribed with that email! Check your inbox.";
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const topics = [...document.querySelectorAll('.topic-chip.selected')].map(el => el.textContent.replace('✓ ', ''));
+
+  const record = {
+    id:         Date.now(),
+    date:       new Date().toISOString(),
+    fname, lname, email, school,
+    freq:       selectedFreq,
+    topics:     topics.join('; ')
+  };
+
+  subs.push(record);
+  saveSubscribers(subs);
+
+  // Show success
+  const freqLabel = { weekly: 'Weekly editions', biweekly: 'Bi-weekly editions', monthly: 'Monthly digest' }[selectedFreq];
+  document.getElementById('success-email-display').textContent = email;
+  document.getElementById('success-freq-display').textContent  = freqLabel;
+  document.getElementById('signup-card').style.display = 'none';
+  document.getElementById('social-proof-section').style.display = 'none';
+  document.getElementById('success-state').style.display = 'block';
+
+  updateCountDisplay();
+  renderAdminList();
+}
+
+function showFormAgain() {
+  document.getElementById('signup-card').style.display = 'block';
+  document.getElementById('social-proof-section').style.display = 'block';
+  document.getElementById('success-state').style.display = 'none';
+  document.getElementById('sub-email').value = '';
+  document.getElementById('sub-fname').value = '';
+  document.getElementById('sub-lname').value = '';
+  document.getElementById('sub-school').value = '';
+}
+
+// ── ADMIN ──
+function toggleAdmin() {
+  adminOpen = !adminOpen;
+  document.getElementById('admin-panel').style.display = adminOpen ? 'block' : 'none';
+  document.getElementById('admin-toggle').textContent = adminOpen ? 'ADMIN ▼' : 'ADMIN ▲';
+  if (adminOpen) renderAdminList();
+}
+
+function renderAdminList() {
+  const subs = getSubscribers();
+  const countEl = document.getElementById('admin-count-label');
+  if (countEl) countEl.textContent = subs.length + ' total';
+  const content = document.getElementById('admin-list-content');
+  if (!content) return;
+  if (subs.length === 0) {
+    content.innerHTML = '<div class="admin-empty">No subscribers yet.</div>';
+    return;
+  }
+  content.innerHTML = `<table class="admin-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Freq</th><th>Date</th></tr></thead>
+    <tbody>${subs.map(s => `
+      <tr>
+        <td>${s.fname}${s.lname ? ' ' + s.lname[0] + '.' : ''}</td>
+        <td style="color:var(--cyan)">${s.email}</td>
+        <td>${s.freq}</td>
+        <td>${new Date(s.date).toLocaleDateString()}</td>
+      </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function exportSubscribers() {
+  const subs = getSubscribers();
+  if (subs.length === 0) { alert('No subscribers to export yet.'); return; }
+  const headers = ['ID','Date','First Name','Last Name','Email','School','Frequency','Topics'];
+  const rows = subs.map(s => [
+    s.id,
+    new Date(s.date).toLocaleString(),
+    s.fname, s.lname, s.email, s.school, s.freq,
+    '"' + (s.topics || '').replace(/"/g,'""') + '"'
+  ].map((v,i) => i < 7 ? `"${String(v).replace(/"/g,'""')}"` : v).join(','));
+  const csv  = [headers.map(h=>`"${h}"`).join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'scijudge-newsletter-subscribers.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// Enter key submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('signup-card').style.display !== 'none') {
+    const active = document.activeElement;
+    if (active && active.closest('.main-card')) doSubscribe();
+  }
+});
+</script>
+</body>
+</html>

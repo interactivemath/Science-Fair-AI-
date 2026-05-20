@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Science Fair Judge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #050d1a;
+  --surface: #0a1628;
+  --surface2: #0d1e36;
+  --surface3: #112244;
+  --border: #1a3050;
+  --border-bright: #2a4a70;
+  --cyan: #00c8f0;
+  --cyan-dim: #007a94;
+  --blue: #3a7ef5;
+  --text: #c8daea;
+  --text-muted: #5a7a98;
+  --text-dim: #3a5a78;
+  --success: #00e5a0;
+  --warning: #ffd166;
+  --danger: #ff6b6b;
+  --ai-col: #0a1e34;
+  --user-col: #0d2440;
+}
+
+body {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Grid background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,200,240,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,240,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.screen { position: relative; z-index: 1; min-height: 100vh; }
+
+/* ────────────────── HEADER ────────────────── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(5,13,26,0.9);
+  backdrop-filter: blur(8px);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 600;
+  color: var(--cyan);
+  letter-spacing: 0.5px;
+}
+.header-logo span { color: var(--text-muted); font-weight: 400; font-size: 14px; }
+.header-badge {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-muted); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 2px;
+}
+
+/* ────────────────── SETUP SCREEN ────────────────── */
+#setup-screen { padding: 48px 32px; max-width: 780px; margin: 0 auto; }
+
+.setup-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px; font-weight: 400; line-height: 1.1;
+  margin-bottom: 8px; color: var(--text);
+}
+.setup-title em { color: var(--cyan); font-style: italic; }
+.setup-subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 48px; }
+
+.section-label {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--cyan-dim); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+.config-row {
+  display: flex; gap: 12px; margin-bottom: 20px;
+}
+.config-group { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.config-group label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+
+input[type="text"], input[type="url"], select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+input:focus, select:focus { border-color: var(--cyan-dim); }
+select { cursor: pointer; }
+select option { background: var(--surface); }
+
+.connect-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border-bright);
+  color: var(--cyan);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  align-self: flex-end;
+}
+.connect-btn:hover { background: var(--surface3); border-color: var(--cyan); }
+
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-dim); display: inline-block;
+  transition: background 0.3s;
+}
+.status-dot.connected { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.status-dot.error { background: var(--danger); }
+
+/* Upload area */
+.upload-area {
+  border: 2px dashed var(--border);
+  border-radius: 6px;
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  margin-bottom: 20px;
+  min-height: 140px;
+  display: flex; align-items: center; justify-content: center;
+}
+.upload-area:hover { border-color: var(--cyan-dim); background: var(--surface); }
+.upload-area.has-image { border-style: solid; border-color: var(--cyan-dim); }
+.upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-icon { font-size: 32px; margin-bottom: 10px; }
+.upload-text { font-size: 12px; color: var(--text-muted); }
+.upload-preview {
+  max-height: 180px; max-width: 100%;
+  border-radius: 4px; object-fit: contain;
+}
+
+/* Start button */
+.start-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #0a4a8a, #0062aa);
+  border: 1px solid #1a6abf;
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.start-btn:hover { background: linear-gradient(135deg, #0d5aa0, #0075cc); }
+.start-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.info-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan-dim);
+  padding: 14px 18px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.info-box strong { color: var(--cyan); }
+
+/* ────────────────── SESSION SCREEN ────────────────── */
+#session-screen { display: none; flex-direction: column; height: 100vh; }
+
+.session-layout {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* Left panel - board + status */
+.left-panel {
+  width: 280px; min-width: 280px;
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 20px;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.board-preview-wrap {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.board-preview-wrap img {
+  width: 100%; display: block;
+  max-height: 180px; object-fit: contain;
+}
+.board-placeholder {
+  height: 120px; display: flex; align-items: center; justify-content: center;
+  color: var(--text-dim); font-size: 12px;
+}
+
+.status-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px;
+}
+.status-card .label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.status-card .value { font-size: 13px; color: var(--text); }
+
+.status-indicator {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: all 0.3s;
+}
+.status-indicator.listening { border-color: var(--success); color: var(--success); }
+.status-indicator.thinking { border-color: var(--blue); color: var(--blue); }
+.status-indicator.speaking { border-color: var(--cyan); color: var(--cyan); }
+.status-indicator .pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor;
+}
+.status-indicator.listening .pulse { animation: pulse-anim 1s infinite; }
+.status-indicator.thinking .pulse { animation: blink 0.6s infinite; }
+.status-indicator.speaking .pulse { animation: pulse-anim 0.5s infinite; }
+
+@keyframes pulse-anim {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.2; }
+}
+
+/* Waveform */
+.waveform-container {
+  height: 50px; display: flex; align-items: center; justify-content: center;
+  gap: 3px; padding: 0 8px;
+}
+.wave-bar {
+  width: 3px; background: var(--cyan-dim);
+  border-radius: 2px;
+  height: 4px; transition: height 0.1s;
+}
+
+.end-btn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: auto;
+}
+.end-btn:hover { background: rgba(255,107,107,0.1); }
+
+/* Right panel - conversation */
+.right-panel {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+}
+
+.convo-area {
+  flex: 1; overflow-y: auto;
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.convo-area::-webkit-scrollbar { width: 4px; }
+.convo-area::-webkit-scrollbar-track { background: transparent; }
+.convo-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.message {
+  display: flex; flex-direction: column; gap: 6px; max-width: 82%;
+  animation: msg-in 0.3s ease;
+}
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.message.ai { align-self: flex-start; }
+.message.user { align-self: flex-end; }
+
+.message-role {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 0 4px;
+}
+.message.user .message-role { text-align: right; color: var(--blue); }
+.message.ai .message-role { color: var(--cyan-dim); }
+
+.message-bubble {
+  padding: 14px 18px;
+  border-radius: 6px;
+  font-size: 13px; line-height: 1.7;
+}
+.message.ai .message-bubble {
+  background: var(--ai-col);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.message.user .message-bubble {
+  background: var(--user-col);
+  border: 1px solid var(--border-bright);
+  color: var(--text);
+}
+
+.input-row {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(5,13,26,0.8);
+  backdrop-filter: blur(8px);
+}
+.input-hint {
+  font-size: 12px; color: var(--text-muted);
+  flex: 1; text-align: center;
+}
+
+/* ────────────────── RESULTS SCREEN ────────────────── */
+#results-screen { display: none; padding: 40px 32px; max-width: 860px; margin: 0 auto; }
+
+.results-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px; font-weight: 400;
+  margin-bottom: 4px;
+}
+.results-title em { color: var(--cyan); font-style: italic; }
+.results-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 36px; }
+
+.total-score-card {
+  background: linear-gradient(135deg, #0a1e38, #0d2a4a);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  padding: 28px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.score-big {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 72px; font-weight: 600; line-height: 1;
+  color: var(--cyan);
+}
+.score-big .score-denom { font-size: 28px; color: var(--text-muted); font-weight: 400; }
+.score-big-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
+.grade-badge {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 54px; font-weight: 600;
+  padding: 16px 28px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+}
+
+.rubric-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-bottom: 24px;
+}
+.rubric-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 18px;
+}
+.rubric-item-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.rubric-item-name { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+.rubric-item-score {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 600; color: var(--cyan);
+}
+.rubric-item-max { font-size: 13px; color: var(--text-dim); }
+.rubric-bar-track {
+  height: 4px; background: var(--border);
+  border-radius: 2px; margin-bottom: 10px; overflow: hidden;
+}
+.rubric-bar-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transition: width 1s ease;
+}
+.rubric-feedback { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+.overall-feedback-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan);
+  border-radius: 4px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.overall-feedback-card .label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan-dim); margin-bottom: 10px; }
+.overall-feedback-card p { font-size: 13px; line-height: 1.8; color: var(--text); }
+
+.restart-btn {
+  padding: 12px 28px;
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 1px;
+  border-radius: 4px; cursor: pointer;
+  transition: all 0.2s;
+}
+.restart-btn:hover { background: var(--surface); }
+
+/* ────────────────── LOADING OVERLAY ────────────────── */
+#loading-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(5,13,26,0.92);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px;
+}
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 2px solid var(--border);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 13px; color: var(--text-muted); }
+
+/* ────────────────── MISC ────────────────── */
+.divider { height: 1px; background: var(--border); margin: 28px 0; }
+.error-msg { color: var(--danger); font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loading-text">Initializing...</div>
+</div>
+
+<!-- ═══════════════════ SETUP SCREEN ═══════════════════ -->
+<div id="setup-screen" class="screen">
+  <div class="header">
+    <div class="header-logo">⬡ SciJudge <span>/ AI Mock Evaluation</span></div>
+    <div class="header-badge">LISEF · ISEF Rubric</div>
+  </div>
+
+  <div style="max-width:780px; margin:0 auto; padding:48px 32px;">
+    <h1 class="setup-title">Mock Science Fair<br><em>Judge Session</em></h1>
+    <p class="setup-subtitle">Powered by Ollama · LISEF/ISEF judging rubric · 100 points total</p>
+
+    <div class="info-box">
+      <strong>Before you start:</strong> Make sure Ollama is running locally. For vision (board image analysis), you need a vision model like <strong>llava-phi3</strong>. If you don't know how to download LLMs locally, use the following</br>
+      If you get CORS errors, run: <strong>OLLAMA_ORIGINS=* ollama serve</strong>
+    </div>
+
+    <!-- Ollama connection -->
+    <div class="section-label">01 · Ollama Connection</div>
+    <div class="config-row">
+      <div class="config-group" style="flex:2">
+        <label>Ollama Base URL</label>
+        <input type="url" id="ollama-url" value="http://localhost:11434" placeholder="http://localhost:11434">
+      </div>
+      <button class="connect-btn" onclick="connectOllama()">
+        <span class="status-dot" id="connect-dot"></span> Connect
+      </button>
+    </div>
+    <div id="connect-error" class="error-msg" style="display:none"></div>
+
+    <div class="config-row" style="margin-top:16px;">
+      <div class="config-group">
+        <label>Chat Model</label>
+        <select id="chat-model">
+          <option value="">— connect first —</option>
+        </select>
+      </div>
+      <div class="config-group">
+        <label>Vision Model (for board analysis)</label>
+        <select id="vision-model">
+          <option value="">— connect first —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Student info -->
+    <div class="section-label">02 · Student Info</div>
+    <div class="config-row">
+      <div class="config-group">
+        <label>Student Name</label>
+        <input type="text" id="student-name" placeholder="e.g. Alex Johnson">
+      </div>
+      <div class="config-group">
+        <label>Project Category</label>
+        <select id="project-category">
+          <option value="Science">Science Project</option>
+          <option value="Engineering">Engineering Project</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Board upload -->
+    <div class="section-label">03 · Science Fair Board (Optional)</div>
+    <div class="upload-area" id="upload-area">
+      <input type="file" accept="image/*" id="board-upload" onchange="handleImageUpload(event)">
+      <div id="upload-content">
+        <div class="upload-icon">📋</div>
+        <div class="upload-text">Click or drag to upload a photo of your board<br><span style="color:var(--text-dim);font-size:11px">Requires a vision model · JPG, PNG, WEBP</span></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Start -->
+    <div class="section-label">04 · Begin Session</div>
+    <button class="start-btn" id="start-btn" onclick="startSession()">▶ Start Mock Judging Session</button>
+    <p style="font-size:11px; color:var(--text-dim); margin-top:12px; text-align:center;">
+      Microphone access required · Chrome/Edge recommended for Web Speech API
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════ SESSION SCREEN ═══════════════════ -->
+<div id="session-screen" class="screen" style="display:none; flex-direction:column; height:100vh;">
+  <div class="header">
+    <div class="header-logo">⬡ SciJudge <span>/ Live Session</span></div>
+    <div id="session-student-badge" class="header-badge"></div>
+  </div>
+  <div class="session-layout" style="flex:1; overflow:hidden;">
+
+    <!-- Left panel -->
+    <div class="left-panel">
+      <div class="board-preview-wrap">
+        <img id="board-thumb" style="display:none" alt="Board">
+        <div class="board-placeholder" id="board-placeholder">No board uploaded</div>
+      </div>
+
+      <div class="status-card">
+        <div class="label">Silence Threshold</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input type="range" id="silence-slider" min="1000" max="5000" step="500" value="2500"
+            style="flex:1; accent-color:var(--cyan);"
+            oninput="document.getElementById('silence-val').textContent = (this.value/1000).toFixed(1) + 's'">
+          <span id="silence-val" style="font-size:12px; color:var(--cyan); min-width:32px;">2.5s</span>
+        </div>
+      </div>
+
+      <div class="status-indicator" id="status-indicator">
+        <div class="pulse"></div>
+        <span id="status-text">Initializing...</span>
+      </div>
+
+      <div class="waveform-container" id="waveform">
+        <!-- bars inserted by JS -->
+      </div>
+
+      <div class="status-card">
+        <div class="label">Segments Delivered</div>
+        <div class="value" id="segment-count">0</div>
+      </div>
+
+      <div class="status-card">
+        <div class="label">AI Questions Asked</div>
+        <div class="value" id="question-count">0</div>
+      </div>
+
+      <button class="end-btn" onclick="endSession()">■ End Session &amp; Get Score</button>
+    </div>
+
+    <!-- Right panel - conversation -->
+    <div class="right-panel">
+      <div class="convo-area" id="convo-area"></div>
+      <div class="input-row">
+        <div class="input-hint" id="input-hint">🎤 Speak when the status shows "Listening"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ RESULTS SCREEN ═══════════════════ -->
+<div id="results-screen" class="screen" style="display:none;">
+  <div class="header">
+    <div class="header-logo">⬡ SciJudge <span>/ Evaluation Report</span></div>
+    <button class="restart-btn" onclick="restartSession()">↩ New Session</button>
+  </div>
+  <div style="max-width:860px; margin:0 auto; padding:40px 32px;">
+    <h2 class="results-title">Evaluation <em>Report</em></h2>
+    <p class="results-sub" id="results-student-name">—</p>
+
+    <div class="total-score-card">
+      <div>
+        <div class="score-big" id="total-score">—<span class="score-denom">/100</span></div>
+        <div class="score-big-label">Total Score</div>
+      </div>
+      <div>
+        <div class="grade-badge" id="grade-badge" style="color:var(--cyan)">—</div>
+      </div>
+    </div>
+
+    <div class="rubric-grid" id="rubric-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="overall-feedback-card">
+      <div class="label">Judge's Overall Commentary</div>
+      <p id="overall-feedback">—</p>
+    </div>
+
+    <button class="restart-btn" onclick="restartSession()">↩ Start New Session</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ STATE ═══════════════════
+let ollamaBase = 'http://localhost:11434';
+let chatModelName = '';
+let visionModelName = '';
+let boardImageB64 = null;
+let boardMimeType = 'image/jpeg';
+let conversationMessages = [];  // Ollama message history
+let sessionActive = false;
+let isAISpeaking = false;
+let isThinking = false;
+let recognition = null;
+let silenceTimer = null;
+let accumulatedSpeech = '';
+let segmentCount = 0;
+let questionCount = 0;
+let waveInterval = null;
+let audioCtx = null;
+let analyser = null;
+let micStream = null;
+
+const SYSTEM_PROMPT = `You are an experienced, rigorous science fair judge at LISEF (Long Island Science and Engineering Fair), affiliated with the Regeneron ISEF. You are conducting a mock judging session to help a student practice and improve.
+
+YOUR ROLE:
+- Listen carefully as the student presents their project
+- Ask multiple pointed, specific question at a time when the student pauses
+- Target: definitions, methodology rigor, controls, variables, data interpretation, statistical methods, limitations, and scientific reasoning depth
+- Be encouraging yet rigorous — mirror a real ISEF judge
+- Keep your responses SHORT (1-3 sentences) during the interview portion
+- If student seems to be repeating themselves, redirect them
+
+QUESTION PRIORITIES (ask about these during the session):
+1. Research question clarity and novelty
+2. Experimental design and controls
+3. Data collection methods and reproducibility
+4. Statistical analysis appropriateness
+5. Understanding of limitations
+6. Independence of work
+7. Potential impact and future directions
+
+RESPONSE FORMAT DURING SESSION:
+- If you have a question: ask it directly and clearly
+- If you want the student to continue: say "Please continue." or "Go ahead."
+- NEVER give a long monologue during the interview — stay brief
+
+When the student says they are done, or when asked for a final evaluation, you will provide a JSON-formatted score. Instructions for that will be given separately.`;
+
+// ═══════════════════ SETUP FUNCTIONS ═══════════════════
+
+async function connectOllama() {
+  ollamaBase = document.getElementById('ollama-url').value.trim().replace(/\/$/, '');
+  const dot = document.getElementById('connect-dot');
+  const errEl = document.getElementById('connect-error');
+  errEl.style.display = 'none';
+  dot.className = 'status-dot';
+
+  try {
+    const res = await fetch(`${ollamaBase}/api/tags`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const models = (data.models || []).map(m => m.name);
+
+    const chatSel = document.getElementById('chat-model');
+    const visSel = document.getElementById('vision-model');
+    chatSel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
+    visSel.innerHTML = '<option value="">None (skip board analysis)</option>' +
+      models.filter(m => /llava|vision|phi|gemma/i.test(m)).map(m => `<option value="${m}">${m}</option>`).join('') +
+      models.map(m => `<option value="${m}">${m}</option>`).join('');
+
+    // auto-select sensible defaults
+    const preferChat = models.find(m => /llama3|mistral|gemma/i.test(m)) || models[0];
+    const preferVis = models.find(m => /llava/i.test(m)) || '';
+    if (preferChat) chatSel.value = preferChat;
+    if (preferVis) visSel.value = preferVis;
+
+    dot.className = 'status-dot connected';
+  } catch (e) {
+    dot.className = 'status-dot error';
+    errEl.textContent = `Could not connect: ${e.message}. Is Ollama running? Try: OLLAMA_ORIGINS=* ollama serve`;
+    errEl.style.display = 'block';
+  }
+}
+
+function handleImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  boardMimeType = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = e.target.result;
+    boardImageB64 = dataUrl.split(',')[1];
+    const area = document.getElementById('upload-area');
+    area.classList.add('has-image');
+    document.getElementById('upload-content').innerHTML =
+      `<img src="${dataUrl}" class="upload-preview" alt="Board preview">
+       <div style="font-size:11px;color:var(--success);margin-top:8px;">✓ Board uploaded</div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function startSession() {
+  chatModelName = document.getElementById('chat-model').value;
+  visionModelName = document.getElementById('vision-model').value;
+  const studentName = document.getElementById('student-name').value.trim() || 'Student';
+  const category = document.getElementById('project-category').value;
+
+  if (!chatModelName) { alert('Please connect to Ollama and select a chat model first.'); return; }
+
+  showLoading('Setting up session...');
+
+  // Build initial system context
+  conversationMessages = [{ role: 'system', content: SYSTEM_PROMPT }];
+
+  // If board image and vision model, analyze board first
+  if (boardImageB64 && visionModelName) {
+    try {
+      setLoadingText('Analyzing your board...');
+      const visionRes = await callOllama(visionModelName, [
+        {
+          role: 'user',
+          content: [
+            { type: 'image_url', image_url: { url: `data:${boardMimeType};base64,${boardImageB64}` } },
+            { type: 'text', text: `You are analyzing a science fair poster board. Describe: 1) The research topic/title, 2) Key sections visible, 3) Any graphs, data, or methods shown, 4) Overall organization quality. Be concise (3-5 sentences).` }
+          ]
+        }
+      ], true);
+
+      if (visionRes) {
+        conversationMessages.push({
+          role: 'system',
+          content: `BOARD ANALYSIS (visible content from the student's poster): ${visionRes}`
+        });
+      }
+    } catch (e) {
+      console.warn('Vision analysis failed, continuing without it:', e);
+    }
+  }
+
+  // Transition to session screen
+  hideLoading();
+  document.getElementById('setup-screen').style.display = 'none';
+  const sessionEl = document.getElementById('session-screen');
+  sessionEl.style.display = 'flex';
+
+  // Set up UI
+  document.getElementById('session-student-badge').textContent = studentName;
+  if (boardImageB64) {
+    const thumb = document.getElementById('board-thumb');
+    thumb.src = `data:${boardMimeType};base64,${boardImageB64}`;
+    thumb.style.display = 'block';
+    document.getElementById('board-placeholder').style.display = 'none';
+  }
+
+  // Build waveform bars
+  const wf = document.getElementById('waveform');
+  for (let i = 0; i < 20; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    wf.appendChild(bar);
+  }
+
+  sessionActive = true;
+  segmentCount = 0;
+  questionCount = 0;
+
+  // Opening message from AI
+  const opening = `Hello${studentName !== 'Student' ? ', ' + studentName : ''}! I'm your LISEF judge today. When you're ready, please introduce yourself, state your research question, and begin your presentation. Take your time — I may ask questions as you go.`;
+  addMessage('ai', opening);
+  conversationMessages.push({ role: 'assistant', content: opening });
+  await speakAI(opening);
+  startListening();
+}
+
+// ═══════════════════ SPEECH RECOGNITION ═══════════════════
+
+function startListening() {
+  if (!sessionActive || isAISpeaking || isThinking) return;
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Web Speech API not supported. Please use Chrome or Edge.');
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  let interimBuffer = '';
+
+  recognition.onstart = () => {
+    setStatus('listening', '🎤 Listening...');
+    startWaveAnimation(true);
+  };
+
+  recognition.onresult = (event) => {
+    clearTimeout(silenceTimer);
+    let finalPart = '';
+    interimBuffer = '';
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        finalPart += event.results[i][0].transcript + ' ';
+      } else {
+        interimBuffer += event.results[i][0].transcript;
+      }
+    }
+
+    if (finalPart) {
+      accumulatedSpeech += finalPart;
+      document.getElementById('input-hint').textContent = '📝 ' + accumulatedSpeech.trim();
+    }
+
+    // Silence timer - send after pause
+    const threshold = parseInt(document.getElementById('silence-slider').value);
+    silenceTimer = setTimeout(() => {
+      if (accumulatedSpeech.trim().length > 3) {
+        sendSpeechSegment(accumulatedSpeech.trim());
+        accumulatedSpeech = '';
+        document.getElementById('input-hint').textContent = '⏳ Processing...';
+      }
+    }, threshold);
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      console.error('Speech error:', e.error);
+    }
+  };
+
+  recognition.onend = () => {
+    startWaveAnimation(false);
+    if (sessionActive && !isAISpeaking && !isThinking) {
+      // Restart
+      setTimeout(() => {
+        if (sessionActive && !isAISpeaking && !isThinking) {
+          try { recognition.start(); } catch(e) {}
+        }
+      }, 300);
+    }
+  };
+
+  try { recognition.start(); } catch(e) {}
+}
+
+function stopListening() {
+  clearTimeout(silenceTimer);
+  if (recognition) {
+    try { recognition.stop(); } catch(e) {}
+  }
+  startWaveAnimation(false);
+}
+
+async function sendSpeechSegment(text) {
+  if (!sessionActive || isAISpeaking || isThinking) return;
+  stopListening();
+  isThinking = true;
+  setStatus('thinking', '💭 AI is thinking...');
+
+  segmentCount++;
+  document.getElementById('segment-count').textContent = segmentCount;
+
+  addMessage('user', text);
+  conversationMessages.push({ role: 'user', content: text });
+
+  // Check if student is done
+  const doneKeywords = /i('m| am) done|that('s| is) (all|it)|finished presenting|end of (my )?presentation/i;
+  if (doneKeywords.test(text)) {
+    await endSession();
+    return;
+  }
+
+  try {
+    const response = await callOllama(chatModelName, conversationMessages, false);
+    if (response) {
+      conversationMessages.push({ role: 'assistant', content: response });
+      addMessage('ai', response);
+
+      // Count questions
+      if (response.includes('?')) questionCount++;
+      document.getElementById('question-count').textContent = questionCount;
+
+      isThinking = false;
+      await speakAI(response);
+    }
+  } catch (e) {
+    isThinking = false;
+    addMessage('ai', `[Error: ${e.message}]`);
+  }
+
+  if (sessionActive) {
+    setStatus('listening', '🎤 Listening...');
+    accumulatedSpeech = '';
+    document.getElementById('input-hint').textContent = '🎤 Continue speaking...';
+    startListening();
+  }
+}
+
+// ═══════════════════ OLLAMA API ═══════════════════
+
+async function callOllama(model, messages, isVision = false) {
+  // For vision, use generate endpoint with images
+  if (isVision && messages.length > 0) {
+    const lastMsg = messages[messages.length - 1];
+    let prompt = '';
+    let images = [];
+
+    if (Array.isArray(lastMsg.content)) {
+      for (const part of lastMsg.content) {
+        if (part.type === 'text') prompt = part.text;
+        if (part.type === 'image_url') {
+          const url = part.image_url.url;
+          images.push(url.split(',')[1] || url);
+        }
+      }
+    }
+
+    const res = await fetch(`${ollamaBase}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, prompt, images, stream: false })
+    });
+    const data = await res.json();
+    return data.response || '';
+  }
+
+  // Standard chat
+  const body = { model, messages: messages.filter(m => m.role !== 'system' || messages[0] === m), stream: false };
+  // Include system in messages array (Ollama supports it)
+  const res = await fetch(`${ollamaBase}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages, stream: false })
+  });
+  const data = await res.json();
+  return data.message?.content || data.response || '';
+}
+
+// ═══════════════════ END SESSION + SCORING ═══════════════════
+
+async function endSession() {
+  if (!sessionActive) return;
+  sessionActive = false;
+  stopListening();
+  isThinking = true;
+
+  showLoading('Generating your evaluation...');
+
+  const category = document.getElementById('project-category')?.value || 'Science';
+
+  const scoringPrompt = `The presentation interview is now complete. Based on everything you observed during this session (including any board analysis and the full conversation), evaluate the student using the LISEF judging rubric for a ${category} project.
+
+Return ONLY a valid JSON object (no markdown, no explanation outside the JSON):
+{
+  "scores": {
+    "research_question": { "score": <0-10>, "max": 10, "feedback": "<1-2 sentence feedback>" },
+    "design_methodology": { "score": <0-15>, "max": 15, "feedback": "<1-2 sentence feedback>" },
+    "execution": { "score": <0-20>, "max": 20, "feedback": "<1-2 sentence feedback>" },
+    "creativity": { "score": <0-20>, "max": 20, "feedback": "<1-2 sentence feedback>" },
+    "poster": { "score": <0-10>, "max": 10, "feedback": "<1-2 sentence feedback>" },
+    "interview": { "score": <0-25>, "max": 25, "feedback": "<1-2 sentence feedback>" }
+  },
+  "total": <sum of all scores>,
+  "overall_feedback": "<3-5 sentences of holistic commentary: strengths, areas to improve, and one key recommendation>"
+}`;
+
+  const scoringMessages = [
+    ...conversationMessages,
+    { role: 'user', content: scoringPrompt }
+  ];
+
+  try {
+    const raw = await callOllama(chatModelName, scoringMessages, false);
+    hideLoading();
+
+    // Parse JSON - strip any markdown fences
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    const scoreData = JSON.parse(cleaned);
+    displayResults(scoreData);
+  } catch (e) {
+    hideLoading();
+    // Fallback: show raw response
+    alert('Could not parse score JSON. Check console for raw response. Error: ' + e.message);
+    console.error('Raw response:', e);
+    displayResults(null);
+  }
+}
+
+function displayResults(data) {
+  document.getElementById('session-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+
+  const studentName = document.getElementById('student-name')?.value || 'Student';
+  document.getElementById('results-student-name').textContent = studentName + ' · ' + new Date().toLocaleDateString();
+
+  if (!data) {
+    document.getElementById('total-score').innerHTML = '?<span class="score-denom">/100</span>';
+    document.getElementById('overall-feedback').textContent = 'Scoring data could not be parsed. Please review the console.';
+    return;
+  }
+
+  const total = data.total || Object.values(data.scores || {}).reduce((a, b) => a + (b.score || 0), 0);
+  document.getElementById('total-score').innerHTML = `${total}<span class="score-denom">/100</span>`;
+
+  // Grade badge
+  let grade = total >= 90 ? 'A' : total >= 80 ? 'B' : total >= 70 ? 'C' : total >= 60 ? 'D' : 'F';
+  let gradeColor = total >= 80 ? 'var(--success)' : total >= 60 ? 'var(--warning)' : 'var(--danger)';
+  const badge = document.getElementById('grade-badge');
+  badge.textContent = grade;
+  badge.style.color = gradeColor;
+
+  // Rubric items
+  const labels = {
+    research_question: 'Research Question',
+    design_methodology: 'Design & Methodology',
+    execution: 'Execution & Data',
+    creativity: 'Creativity',
+    poster: 'Poster Presentation',
+    interview: 'Interview'
+  };
+
+  const grid = document.getElementById('rubric-grid');
+  grid.innerHTML = '';
+
+  for (const [key, val] of Object.entries(data.scores || {})) {
+    const pct = Math.round((val.score / val.max) * 100);
+    const div = document.createElement('div');
+    div.className = 'rubric-item';
+    div.innerHTML = `
+      <div class="rubric-item-header">
+        <div class="rubric-item-name">${labels[key] || key}</div>
+        <div class="rubric-item-score">${val.score}<span class="rubric-item-max">/${val.max}</span></div>
+      </div>
+      <div class="rubric-bar-track">
+        <div class="rubric-bar-fill" style="width:0%" data-width="${pct}%"></div>
+      </div>
+      <div class="rubric-feedback">${val.feedback || '—'}</div>
+    `;
+    grid.appendChild(div);
+  }
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.rubric-bar-fill').forEach(b => {
+      b.style.width = b.dataset.width;
+    });
+  }, 100);
+
+  document.getElementById('overall-feedback').textContent = data.overall_feedback || '—';
+}
+
+// ═══════════════════ TTS ═══════════════════
+
+function speakAI(text) {
+  return new Promise((resolve) => {
+    if (!window.speechSynthesis) { resolve(); return; }
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.92;
+    utter.pitch = 1.0;
+
+    // Pick a good voice
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(v =>
+      v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Daniel'))
+    ) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+    if (preferred) utter.voice = preferred;
+
+    isAISpeaking = true;
+    setStatus('speaking', '🔊 AI is speaking...');
+
+    utter.onend = () => {
+      isAISpeaking = false;
+      resolve();
+    };
+    utter.onerror = () => {
+      isAISpeaking = false;
+      resolve();
+    };
+
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+// ═══════════════════ UI HELPERS ═══════════════════
+
+function addMessage(role, text) {
+  const area = document.getElementById('convo-area');
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  div.innerHTML = `
+    <div class="message-role">${role === 'ai' ? '⬡ Judge' : '👤 Presenter'}</div>
+    <div class="message-bubble">${escapeHtml(text)}</div>
+  `;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function setStatus(type, text) {
+  const el = document.getElementById('status-indicator');
+  el.className = `status-indicator ${type}`;
+  document.getElementById('status-text').textContent = text;
+}
+
+function startWaveAnimation(active) {
+  const bars = document.querySelectorAll('.wave-bar');
+  clearInterval(waveInterval);
+  if (active) {
+    waveInterval = setInterval(() => {
+      bars.forEach(bar => {
+        const h = Math.random() * 36 + 4;
+        bar.style.height = h + 'px';
+        bar.style.opacity = 0.4 + Math.random() * 0.6;
+      });
+    }, 80);
+  } else {
+    bars.forEach(bar => { bar.style.height = '4px'; bar.style.opacity = '0.3'; });
+  }
+}
+
+function showLoading(text) {
+  document.getElementById('loading-overlay').style.display = 'flex';
+  document.getElementById('loading-text').textContent = text;
+}
+
+function setLoadingText(text) {
+  document.getElementById('loading-text').textContent = text;
+}
+
+function hideLoading() {
+  document.getElementById('loading-overlay').style.display = 'none';
+}
+
+function restartSession() {
+  sessionActive = false;
+  stopListening();
+  window.speechSynthesis?.cancel();
+  clearInterval(waveInterval);
+  conversationMessages = [];
+  boardImageB64 = null;
+  accumulatedSpeech = '';
+  segmentCount = 0; questionCount = 0;
+
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('session-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'block';
+
+  // Reset upload area
+  document.getElementById('upload-content').innerHTML = `
+    <div class="upload-icon">📋</div>
+    <div class="upload-text">Click or drag to upload a photo of your board<br><span style="color:var(--text-dim);font-size:11px">Requires a vision model · JPG, PNG, WEBP</span></div>`;
+  document.getElementById('upload-area').classList.remove('has-image');
+}
+
+// Load voices (async in some browsers)
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+  speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
